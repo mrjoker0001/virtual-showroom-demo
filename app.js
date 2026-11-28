@@ -142,18 +142,43 @@ function garmentShape(material,kind=0,withHanger=true){
   const belt=new THREE.Mesh(new THREE.BoxGeometry(.47,.045,.018),beltMat);belt.position.set(0,-.08,.078);g.add(belt);
   const buckle=new THREE.Mesh(new THREE.BoxGeometry(.075,.06,.018),buttonMat);buckle.position.set(0,-.08,.091);g.add(buckle);
  }
- const sleeveGeo=new THREE.CapsuleGeometry(.085,.43,5,10),cuffMat=mat(0xd7c9b2,.86);
+ const cuffMat=mat(0xd7c9b2,.86);
  if(kind===1){
   // The evening dress uses delicate shoulder straps rather than coat-like sleeves.
   for(const side of [-1,1]){
-   const strap=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.22,10),material);
-   strap.position.set(side*.205,.66,.018);strap.rotation.z=side*-.12;g.add(strap);
+   const strap=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.22,12),material);
+   strap.position.set(side*.205,.66,.075);strap.rotation.z=side*-.12;g.add(strap);
   }
  }else{
   for(const side of [-1,1]){
-   const sleeve=new THREE.Mesh(sleeveGeo,material);sleeve.position.set(side*.38,.28,0);sleeve.rotation.z=side*-.22;g.add(sleeve);
-   const cuff=new THREE.Mesh(new THREE.CapsuleGeometry(.087,.075,4,10),cuffMat);cuff.position.set(side*.455,.075,.006);cuff.rotation.z=side*-.22;g.add(cuff);
-   const cuffStitch=new THREE.Mesh(new THREE.TorusGeometry(.083,.004,5,20),detailMat);cuffStitch.position.set(side*.455,.075,.01);cuffStitch.rotation.set(Math.PI/2,0,side*-.22);cuffStitch.scale.set(1,.55,1);g.add(cuffStitch);
+   // Tapered sleeve volume follows the natural fall from shoulder to wrist.
+   const sleeveGeo=new THREE.CylinderGeometry(.105,.073,.57,20,10,false);
+   const sleevePos=new THREE.Vector3(side*.405,.285,.055);
+   const sleeve=new THREE.Mesh(sleeveGeo,material);
+   sleeve.position.copy(sleevePos);sleeve.rotation.z=side*-.22;g.add(sleeve);
+   // Rounded shoulder cap overlaps the bodice edge for a continuous tailored silhouette.
+   const shoulderCap=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),material);
+   shoulderCap.position.set(side*.305,.505,.055);
+   shoulderCap.scale.set(.135,.145,.105);g.add(shoulderCap);
+   // Curved sleeve-head seam follows the shoulder instead of a straight graphic line.
+   const sleeveHead=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(side*.205,.59,.104),
+    new THREE.Vector3(side*.285,.625,.137),
+    new THREE.Vector3(side*.37,.575,.137),
+    new THREE.Vector3(side*.445,.47,.112)
+   ]);
+   g.add(new THREE.Mesh(new THREE.TubeGeometry(sleeveHead,18,.005,6,false),seamMat));
+   const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.075,.073,.085,18,1,true),cuffMat);
+   cuff.position.set(side*.465,.025,.055);cuff.rotation.z=side*-.22;g.add(cuff);
+   const cuffEdge=new THREE.Mesh(new THREE.TorusGeometry(.074,.004,6,24),detailMat);
+   cuffEdge.position.set(side*.465,-.018,.055);cuffEdge.rotation.x=Math.PI/2;g.add(cuffEdge);
+   // A pair of low-contrast elbow folds adds a little fabric tension.
+   const elbow=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(side*.405,.28,.13),
+    new THREE.Vector3(side*.44,.23,.132),
+    new THREE.Vector3(side*.455,.18,.12)
+   ]);
+   g.add(new THREE.Mesh(new THREE.TubeGeometry(elbow,12,.004,5,false),new THREE.MeshStandardMaterial({color:0xf0e5d4,roughness:.95,transparent:true,opacity:.2})));
   }
  }
  // Tailored pockets make coats, suits and the junior jacket read as separate retail pieces.
