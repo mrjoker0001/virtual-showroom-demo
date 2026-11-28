@@ -39,18 +39,24 @@
       <div class="hero-index">01 <span>/</span> 03</div>
     </section>
     <section class="showroom-section" id="showroom">
-      <div class="section-heading"><div><p class="eyebrow">01 — THE EXPERIENCE</p><h2>Your showroom,<br><em>without boundaries.</em></h2></div><p class="section-desc">Move around the virtual space and select a piece to reveal its story. This interactive concept is designed to make browsing feel like visiting in person.</p></div>
-      <div class="showroom-shell">
-        <div class="scene-wrap"><div id="scene" role="img" aria-label="Interactive 3D virtual showroom"></div><div class="scene-hint"><span>↔</span> DRAG TO EXPLORE <i>·</i> SCROLL TO ZOOM</div><div class="scene-tag">ATELIER / GALLERY 001</div></div>
-        <aside class="product-panel">
-          <p class="eyebrow">CURATED SELECTION</p><div class="product-count">0<span>1</span> — 04</div>
+      <div class="section-heading"><div><p class="eyebrow">01 — THE EXPERIENCE</p><h2>Your showroom,<br><em>without boundaries.</em></h2></div><p class="section-desc">Walk around a boutique in 3D. Explore garments hanging on rails, then select a look to display it on the central mannequin.</p></div>
+      <div class="showroom-shell showroom-live">
+        <div class="scene-wrap boutique-wrap">
+          <div id="scene" role="img" aria-label="Interactive 3D fashion boutique with clothing racks and a central mannequin"></div>
+          <div class="scene-hint"><span>↔</span> DRAG TO LOOK AROUND <i>·</i> SCROLL TO ZOOM</div>
+          <div class="scene-tag">ATELIER / VIRTUAL BOUTIQUE</div>
+          <div class="camera-tools"><button id="cameraReset" type="button">RESET VIEW</button><span>360° WALKAROUND VIEW</span></div>
+        </div>
+        <aside class="product-panel boutique-panel">
+          <p class="eyebrow">SELECT FROM THE RAILS</p><div class="product-count">LOOK <span id="look-number">01</span> / 04</div>
           <div class="product-swatch" id="swatch"></div>
-          <p class="product-category" id="category">SIGNATURE / OUTERWEAR</p>
+          <p class="product-category" id="category">WOMENSWEAR / OUTERWEAR</p>
           <h3 id="product-name">The Form<br>Overcoat</h3>
-          <p class="product-description" id="product-description">A considered silhouette with a soft structure and timeless finish.</p>
+          <p class="product-description" id="product-description">Choose any garment hanging on the showroom rails to dress the center mannequin.</p>
           <div class="product-meta"><span>REFERENCE</span><strong id="product-ref">AT-001</strong></div>
           <div class="product-meta"><span>PRICE GUIDE</span><strong id="product-price">PKR 24,500</strong></div>
-          <div class="product-actions"><button class="outline-btn" id="prev" aria-label="Previous product">←</button><button class="outline-btn" id="next" aria-label="Next product">→</button><a class="primary-btn enquire" id="enquire" href="https://wa.me/?text=Hello%2C%20I%27m%20interested%20in%20The%20Form%20Overcoat" target="_blank" rel="noopener">ENQUIRE <span>↗</span></a></div>
+          <div class="product-actions"><button class="outline-btn" id="prev" aria-label="Previous garment">←</button><button class="outline-btn" id="next" aria-label="Next garment">→</button><a class="primary-btn enquire" id="enquire" href="https://wa.me/?text=Hello%2C%20I%27m%20interested%20in%20The%20Form%20Overcoat" target="_blank" rel="noopener">ENQUIRE <span>↗</span></a></div>
+          <p class="rail-tip">TAP A HANGER TO TRY THAT LOOK ON THE CENTER STATUE.</p>
         </aside>
       </div>
       <div class="drag-note">A SMALL PREVIEW OF WHAT YOUR BRAND COULD BECOME.</div>
