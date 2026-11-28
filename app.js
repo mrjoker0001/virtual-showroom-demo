@@ -193,7 +193,18 @@ gltfLoader.load('https://cdn.3dassets.dev/assets/35454/v1/model.glb',gltf=>{
 },undefined,err=>console.warn('CC0 jacket model unavailable; using fallback.',err));
 
 }
-function updateCamera(){if(!camera)return;if(walkMode){camera.position.copy(walkPosition);const dir=new THREE.Vector3(Math.sin(walkYaw)*Math.cos(walkPitch),Math.sin(walkPitch),-Math.cos(walkYaw)*Math.cos(walkPitch));camera.lookAt(walkPosition.clone().add(dir));return}const target=new THREE.Vector3(0,1.65,-.2);camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target)}
+function updateCamera(){
+ if(!camera)return;
+ if(walkMode){
+  camera.position.lerp(walkPosition,.32);
+  const dir=new THREE.Vector3(Math.sin(walkYaw)*Math.cos(walkPitch),Math.sin(walkPitch),-Math.cos(walkYaw)*Math.cos(walkPitch));
+  camera.lookAt(camera.position.clone().add(dir));return;
+ }
+ const target=new THREE.Vector3(0,1.65,-.2);
+ const desired=new THREE.Vector3(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));
+ camera.position.lerp(desired,.16);
+ camera.lookAt(target);
+}
 function setWalkButton(){const b=$('walkToggle');if(b){b.textContent=walkMode?'EXIT WALK':'ENTER WALK';b.classList.toggle('active',walkMode)}}
 function setupWalkControls(){
  const wrap=host?.parentElement;if(!wrap)return;
@@ -211,7 +222,7 @@ function tickWalk(){if(!walkMode)return;const f=new THREE.Vector3(Math.sin(walkY
 function resize(){if(!renderer||!host.clientWidth)return;camera.aspect=host.clientWidth/Math.max(1,host.clientHeight);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)}
 function dressMannequin(index){if(!mannequinCloth||!boutiqueMannequin)return;if(mannequinCloth.parent)mannequinCloth.parent.remove(mannequinCloth);mannequinCloth=garmentShape(garmentColors[index],index);if(realMannequin){mannequinCloth.position.set(0,1.02,.23);mannequinCloth.scale.set(1.08,1.12,1);realMannequin.add(mannequinCloth)}else{mannequinCloth.position.set(0,1.78,.27);mannequinCloth.scale.set(1.22,1.35,1);boutiqueMannequin.add(mannequinCloth)}}
 function highlightRail(){railItems.forEach((g,i)=>{const base=g.userData.baseScale||.78;const selected=(g.userData.product===active);const scale=selected?base*1.08:base;g.scale.set(scale,scale,scale)})}
-function animate(){requestAnimationFrame(animate);tickWalk();const t=performance.now()*.001;railItems.forEach((g,i)=>{if(g.userData.swayOffset!==undefined)g.rotation.x=g.userData.baseRotation+Math.sin(t*1.15+g.userData.swayOffset)*.018});if(renderer&&scene&&camera)renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);tickWalk();updateCamera();const t=performance.now()*.001;railItems.forEach((g,i)=>{if(g.userData.swayOffset!==undefined)g.rotation.x=g.userData.baseRotation+Math.sin(t*1.15+g.userData.swayOffset)*.018});if(renderer&&scene&&camera)renderer.render(scene,camera)}
 $('prev').addEventListener('click',()=>{active=(active+products.length-1)%products.length;renderProduct();highlightRail()});
 $('next').addEventListener('click',()=>{active=(active+1)%products.length;renderProduct();highlightRail()});
 renderProduct();
