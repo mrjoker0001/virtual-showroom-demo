@@ -532,39 +532,62 @@ function fitResize(){if(!fittingRenderer)return;const el=$('avatar3d');const w=M
 function renderFittingGarment(){
  if(!fittingGarmentGroup||!fittingModel)return;
  while(fittingGarmentGroup.children.length){
-  const child=fittingGarmentGroup.children.pop();
+  const child=fittingGarmentGroup.children[0];
+  fittingGarmentGroup.remove(child);
   child.traverse?.(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Array.isArray(o.material))o.material.dispose()});
  }
  const item=fashionItems[chosenGarment]||fashionItems[0];
- const fabric=new THREE.MeshStandardMaterial({color:chosenColor,roughness:.86,side:THREE.DoubleSide});
- const trim=new THREE.MeshStandardMaterial({color:0xe8ddca,roughness:.72});
+ const fabric=new THREE.MeshStandardMaterial({color:chosenColor,roughness:.82,metalness:.015,side:THREE.DoubleSide});
+ const trim=new THREE.MeshStandardMaterial({color:0xe8ddca,roughness:.7});
  const add=(geometry,material,position,scale,rotation)=>{
   const mesh=new THREE.Mesh(geometry,material);mesh.position.set(...position);
   if(scale)mesh.scale.set(...scale);if(rotation)mesh.rotation.set(...rotation);
   mesh.castShadow=true;mesh.receiveShadow=true;fittingGarmentGroup.add(mesh);return mesh;
  };
- // A visible garment silhouette is layered over the base mannequin for each selected category.
+ const seam=(points,radius=.009,material=trim)=>{
+  const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+  add(new THREE.TubeGeometry(curve,28,radius,8,false),material,[0,0,0]);
+ };
+ // Raised, bevelled fabric gives the selected piece visible thickness and catches the studio lights.
  if(item.category==='dresses'){
-  add(new THREE.CylinderGeometry(.245,.49,.98,48,1,true),fabric,[0,-.68,.015],[1,1,.72]);
+  add(new THREE.CylinderGeometry(.245,.49,.98,48,12,true),fabric,[0,-.68,.015],[1,1,.72]);
   add(new THREE.TorusGeometry(.255,.018,8,48),trim,[0,-.22,.015]);
+  for(let i=-3;i<=3;i++){
+   const x=i*.052;
+   seam([[x*.55,-.25,.205],[x*.78,-.57,.22],[x,-.92,.245],[x*1.42,-1.16,.24]],.006,fabric);
+  }
+  seam([[-.23,-1.17,.13],[0,-1.19,.25],[.23,-1.17,.13]],.009,trim);
  }else if(item.category==='bottoms'){
   for(const side of [-1,1]){
    add(new THREE.CapsuleGeometry(.145,.86,8,18),fabric,[side*.2,-1.12,.105],[1.08,1,.82]);
    add(new THREE.BoxGeometry(.29,.07,.035),trim,[side*.2,-.62,.205]);
+   seam([[side*.2,-.68,.19],[side*.2,-1.02,.21],[side*.2,-1.5,.19]],.006,trim);
   }
+  add(new THREE.BoxGeometry(.47,.12,.25),fabric,[0,-.48,.12]);
  }else{
   const shirtShape=new THREE.Shape();
   shirtShape.moveTo(-.43,.76);shirtShape.lineTo(-.22,.88);shirtShape.lineTo(0,.79);
   shirtShape.lineTo(.22,.88);shirtShape.lineTo(.43,.76);shirtShape.lineTo(.32,.18);
   shirtShape.lineTo(.25,-.28);shirtShape.lineTo(-.25,-.28);shirtShape.lineTo(-.32,.18);shirtShape.closePath();
-  add(new THREE.ShapeGeometry(shirtShape,24),fabric,[0,0,.245]);
+  add(new THREE.ExtrudeGeometry(shirtShape,{depth:.055,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.018,bevelThickness:.012}),fabric,[0,0,.235]);
+  // Soft sleeve volumes and shoulder seams make the silhouette read as a garment, not a flat decal.
+  for(const side of [-1,1]){
+   add(new THREE.CapsuleGeometry(.105,.36,6,12),fabric,[side*.47,.48,.19],[1.05,.72,.82],[0,0,side*.2]);
+   seam([[side*.22,.83,.29],[side*.34,.69,.3],[side*.43,.53,.29]],.008,trim);
+   seam([[side*.29,.13,.29],[side*.26,-.06,.29],[side*.25,-.25,.29]],.006,trim);
+  }
+  seam([[0,.73,.302],[0,.4,.306],[0,.12,.306],[0,-.24,.3]],.006,trim);
+  // Subtle drape lines run from the chest toward the waist.
+  for(const side of [-1,1]){
+   seam([[side*.12,.3,.305],[side*.18,.08,.306],[side*.2,-.17,.3]],.005,fabric);
+  }
   if(item.category==='outerwear'){
    const lapel=new THREE.Shape();lapel.moveTo(0,.76);lapel.lineTo(.18,.68);lapel.lineTo(.08,.3);lapel.lineTo(.015,.43);lapel.closePath();
-   add(new THREE.ShapeGeometry(lapel,16),trim,[-.12,0,.258]);
-   add(new THREE.ShapeGeometry(lapel,16),trim,[.12,0,.258],[ -1,1,1]);
-   for(let y of [.45,.22,-.01])add(new THREE.SphereGeometry(.025,12,10),trim,[.035,y,.27]);
+   add(new THREE.ExtrudeGeometry(lapel,{depth:.018,bevelEnabled:true,bevelSegments:2,bevelSize:.008,bevelThickness:.006}),trim,[-.12,0,.302]);
+   add(new THREE.ExtrudeGeometry(lapel,{depth:.018,bevelEnabled:true,bevelSegments:2,bevelSize:.008,bevelThickness:.006}),trim,[.12,0,.302],[ -1,1,1]);
+   for(let y of [.45,.22,-.01])add(new THREE.SphereGeometry(.025,12,10),trim,[.035,y,.33]);
   }else{
-   for(let y of [.42,.18,-.06])add(new THREE.SphereGeometry(.018,12,10),trim,[.025,y,.265]);
+   for(let y of [.42,.18,-.06])add(new THREE.SphereGeometry(.018,12,10),trim,[.025,y,.33]);
   }
  }
 }
