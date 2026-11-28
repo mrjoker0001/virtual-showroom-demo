@@ -39,10 +39,10 @@ function garmentShape(material,kind=0){
   const placket=new THREE.Mesh(new THREE.BoxGeometry(.025,.78,.012),detailMat);placket.position.set(0,.12,.055);g.add(placket);
   for(let y of [.42,.22,.02,-.18,-.38]){const button=new THREE.Mesh(new THREE.SphereGeometry(.022,10,8),buttonMat);button.position.set(.045,y,.071);g.add(button)}
  }
- const seamMat=mat(0xffffff,.9);
- const seamPoints=[new THREE.Vector3(-.23,.53,.058),new THREE.Vector3(-.2,-.62,.058)];
- const seamGeo=new THREE.BufferGeometry().setFromPoints(seamPoints);
- for(const side of [-1,1]){const seam=new THREE.Line(seamGeo, new THREE.LineBasicMaterial({color:0xe8ddca,transparent:true,opacity:.5}));seam.position.x=side*.03;g.add(seam)}
+ const seamMat=new THREE.LineBasicMaterial({color:0xe8ddca,transparent:true,opacity:.42});
+ const addFold=(points,opacity=.32)=>{const curve=new THREE.CatmullRomCurve3(points.map(([x,y,z])=>new THREE.Vector3(x,y,z)));const fold=new THREE.Mesh(new THREE.TubeGeometry(curve,18,.006,5,false),new THREE.MeshStandardMaterial({color:0xf4ead8,roughness:.95,transparent:true,opacity}));g.add(fold)};
+ for(const side of [-1,1])addFold([[side*.22,.48,.067],[side*.19,.12,.073],[side*.2,-.28,.073],[side*.18,-.61,.067]],.36);
+ if(kind===1){addFold([[-.12,.12,.073],[-.1,-.12,.078],[-.16,-.42,.078],[-.19,-.68,.073]],.28);addFold([[.12,.12,.073],[.1,-.12,.078],[.16,-.42,.078],[.19,-.68,.073]],.28)}
  const sleeveGeo=new THREE.CapsuleGeometry(.085,.43,5,10);
  for(const s of [-1,1]){const sleeve=new THREE.Mesh(sleeveGeo,material);sleeve.position.set(s*.38,.28,0);sleeve.rotation.z=s*-.22;g.add(sleeve)}
  const hanger=new THREE.Group();const wood=mat(0xb99b6b,.55);
@@ -92,7 +92,7 @@ function buildBoutique(){
  // Two boutique rails with individual hanging looks.
  makeRail(-4.65,-1);makeRail(4.65,1);
  const positions=[[-4.65,-1.55],[-4.65,-.45],[-4.65,.65],[-4.65,1.75],[4.65,-1.55],[4.65,-.45],[4.65,.65],[4.65,1.75]];
- positions.forEach(([x,z],i)=>{const idx=i%4;const g=garmentShape(garmentColors[idx],idx);g.position.set(x+(x<0?.1:-.1),1.48,z);g.scale.set(.78,.78,.78);g.userData.product=idx;g.userData.baseRotation=(i%2===0?-.025:.025);g.userData.swayOffset=i*.72;g.traverse(o=>{if(o.isMesh)o.userData.product=idx});scene.add(g);railItems.push(g)});
+ positions.forEach(([x,z],i)=>{const idx=i%4;const g=garmentShape(garmentColors[idx],idx);g.position.set(x+(x<0?.1:-.1),1.48,z);g.scale.set(.78,.78,.78);g.userData.baseScale=.78;g.userData.product=idx;g.userData.baseRotation=(i%2===0?-.025:.025);g.userData.swayOffset=i*.72;g.traverse(o=>{if(o.isMesh)o.userData.product=idx});scene.add(g);railItems.push(g)});
  // Boutique display tables, folded pieces and a glowing brand wall.
  const tableMat=mat(0x604832,.38,.22);
  for(const x of [-2.65,2.65]){addBox(scene,1.05,.14,1.4,tableMat,[x,.65,-3.55]);for(const dx of [-.42,.42])addBox(scene,.07,.65,.07,brass,[x+dx,.31,-3.55]);}
@@ -129,7 +129,7 @@ gltfLoader.load('https://files.innerscene.com/library/standing-mannequin-origina
  const model=gltf.scene;realMannequin=model;const bounds=new THREE.Box3().setFromObject(model);const dims=bounds.getSize(new THREE.Vector3());model.scale.setScalar(2/Math.max(dims.y,.01));const scaled=new THREE.Box3().setFromObject(model);model.position.set(0,.16-scaled.min.y,.25);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(model);if(mannequinCloth){boutiqueMannequin.remove(mannequinCloth);mannequinCloth.position.set(0,1.02,.23);mannequinCloth.scale.set(1.08,1.12,1);model.add(mannequinCloth)}boutiqueMannequin.visible=false;
 },undefined,err=>console.warn('CC0 mannequin model unavailable; using fallback.',err));
 gltfLoader.load('https://cdn.3dassets.dev/assets/35454/v1/model.glb',gltf=>{
- const jacket=gltf.scene;jacket.position.set(-4.55,2.58,-1.55);jacket.scale.setScalar(.92);jacket.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.product=0}});jacket.userData.product=0;scene.add(jacket);railItems.push(jacket);
+ const jacket=gltf.scene;jacket.position.set(-4.55,2.58,-1.55);jacket.scale.setScalar(.92);jacket.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.product=0}});jacket.userData.product=0;jacket.userData.baseScale=.92;scene.add(jacket);railItems.push(jacket);
 },undefined,err=>console.warn('CC0 jacket model unavailable; using fallback.',err));
 
 }
@@ -150,7 +150,7 @@ function moveWalk(direction){const forward=new THREE.Vector3(Math.sin(walkYaw),0
 function tickWalk(){if(!walkMode)return;const f=new THREE.Vector3(Math.sin(walkYaw),0,-Math.cos(walkYaw));const r=new THREE.Vector3(Math.cos(walkYaw),0,Math.sin(walkYaw));let moved=false;const step=.075;for(const [key,v] of [['w',f],['arrowup',f],['s',f.clone().negate()],['arrowdown',f.clone().negate()],['d',r],['arrowright',r],['a',r.clone().negate()],['arrowleft',r.clone().negate()]])if(walkKeys[key]){walkPosition.addScaledVector(v,step);moved=true}if(moved){walkPosition.x=THREE.MathUtils.clamp(walkPosition.x,-6.35,6.35);walkPosition.z=THREE.MathUtils.clamp(walkPosition.z,-5.45,5.35);updateCamera()}}
 function resize(){if(!renderer||!host.clientWidth)return;camera.aspect=host.clientWidth/Math.max(1,host.clientHeight);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)}
 function dressMannequin(index){if(!mannequinCloth||!boutiqueMannequin)return;if(mannequinCloth.parent)mannequinCloth.parent.remove(mannequinCloth);mannequinCloth=garmentShape(garmentColors[index],index);if(realMannequin){mannequinCloth.position.set(0,1.02,.23);mannequinCloth.scale.set(1.08,1.12,1);realMannequin.add(mannequinCloth)}else{mannequinCloth.position.set(0,1.78,.27);mannequinCloth.scale.set(1.22,1.35,1);boutiqueMannequin.add(mannequinCloth)}}
-function highlightRail(){railItems.forEach((g,i)=>{g.scale.set(.78,.78,.78);if(i%4===active)g.scale.set(.86,.86,.86)})}
+function highlightRail(){railItems.forEach((g,i)=>{const base=g.userData.baseScale||.78;const selected=(g.userData.product===active);const scale=selected?base*1.08:base;g.scale.set(scale,scale,scale)})}
 function animate(){requestAnimationFrame(animate);tickWalk();const t=performance.now()*.001;railItems.forEach((g,i)=>{if(g.userData.swayOffset!==undefined)g.rotation.x=g.userData.baseRotation+Math.sin(t*1.15+g.userData.swayOffset)*.018});if(renderer&&scene&&camera)renderer.render(scene,camera)}
 $('prev').addEventListener('click',()=>{active=(active+products.length-1)%products.length;renderProduct();highlightRail()});
 $('next').addEventListener('click',()=>{active=(active+1)%products.length;renderProduct();highlightRail()});
