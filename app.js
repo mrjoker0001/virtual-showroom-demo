@@ -139,6 +139,21 @@ function garmentShape(material,kind=0,withHanger=true){
    breast.position.set(.19,.39,.078);breast.rotation.z=-.12;g.add(breast);
   }
  }
+ // Shoulder yoke and sleeve-head stitching give the hanging pieces a finished tailored construction.
+ if(kind!==1){
+  addFold([[-.3,.62,.066],[-.18,.57,.078],[0,.54,.082],[.18,.57,.078],[.3,.62,.066]],.34);
+  for(const side of [-1,1]){
+   addFold([[side*.31,.47,.065],[side*.39,.34,.087],[side*.47,.2,.075]],.28);
+   addFold([[side*.37,.39,.079],[side*.405,.27,.09],[side*.44,.15,.08]],.18);
+  }
+  // A restrained waist seam ties the side panels together without looking like a graphic stripe.
+  if(kind===0||kind===2){
+   addFold([[-.23,-.08,.071],[-.12,-.095,.083],[0,-.1,.086],[.12,-.095,.083],[.23,-.08,.071]],.24);
+  }
+ }
+ // A second inner hem line suggests a folded fabric edge when the garment sways.
+ const innerHem=kind===1?-.69:kind===2?-.62:-.69;
+ addFold([[-.21,innerHem,.067],[-.11,innerHem-.008,.071],[0,innerHem-.012,.073],[.11,innerHem-.008,.071],[.21,innerHem,.067]],.22);
  if(withHanger){
   // Sculpted walnut hanger with a continuous shoulder profile and polished brass hook.
   const hanger=new THREE.Group(),wood=mat(0x76563b,.38,.08),brassHook=mat(0xc5a46b,.24,.82);
