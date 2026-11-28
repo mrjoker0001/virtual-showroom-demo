@@ -87,6 +87,43 @@ function garmentShape(material,kind=0,withHanger=true){
  }
  panelPositions.needsUpdate=true;panelGeometry.computeVertexNormals();
  const mesh=new THREE.Mesh(panelGeometry,material);mesh.position.z=-.035;g.add(mesh);
+ // Curved side gussets connect the front and back faces, giving the garment a readable side profile.
+ // The softly convex cross-section adds real thickness instead of a paper-thin extruded silhouette.
+ const gussetMaterial=material;
+ const hemSide=kind===1?.205:kind===2?.245:.245;
+ const sideWidthAtY=y=>{
+  const t=Math.max(0,Math.min(1,(.58-y)/1.28));
+  return kind===1?.285-(.285-hemSide)*t:kind===2?.31-(.31-hemSide)*t:.32-(.32-hemSide)*t;
+ };
+ for(const side of [-1,1]){
+  const rows=[.58,.3,.02,-.28,-.56,kind===1?-.735:kind===2?-.665:-.735];
+  const cols=5,positions=[],indices=[],uvs=[];
+  rows.forEach((y,row)=>{
+   const edge=sideWidthAtY(y);
+   for(let col=0;col<cols;col++){
+    const u=col/(cols-1);
+    const z=.072-u*.132;
+    const bulge=Math.sin(u*Math.PI)*.018;
+    positions.push(side*(edge+bulge),y+.008*Math.sin(u*Math.PI+row*.45),z);
+    uvs.push(u,row/(rows.length-1));
+   }
+  });
+  for(let row=0;row<rows.length-1;row++){
+   for(let col=0;col<cols-1;col++){
+    const a=row*cols+col,b=a+1,c=a+cols,d=c+1;
+    if(side===1)indices.push(a,c,b,b,c,d);else indices.push(a,b,c,b,d,c);
+   }
+  }
+  const gussetGeometry=new THREE.BufferGeometry();
+  gussetGeometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  gussetGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+  gussetGeometry.setIndex(indices);gussetGeometry.computeVertexNormals();
+  const gusset=new THREE.Mesh(gussetGeometry,gussetMaterial);gusset.castShadow=true;gusset.receiveShadow=true;g.add(gusset);
+  // Fine piping traces the side edge and catches the warm boutique light.
+  const edgeCurve=new THREE.CatmullRomCurve3(rows.map(y=>new THREE.Vector3(side*sideWidthAtY(y),y,.075)));
+  const edgePiping=new THREE.Mesh(new THREE.TubeGeometry(edgeCurve,28,.0045,5,false),new THREE.MeshStandardMaterial({color:0xe6d9c5,roughness:.95,transparent:true,opacity:.28}));
+  edgePiping.castShadow=false;g.add(edgePiping);
+ }
  // Reverse-side tailoring: subtle seams remain visible when the visitor walks around the rail.
  const backThread=new THREE.MeshStandardMaterial({color:0x746653,roughness:1,transparent:true,opacity:.34});
  const backSeam=(points,radius=.0045)=>{
