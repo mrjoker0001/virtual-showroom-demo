@@ -96,7 +96,17 @@ function buildBoutique(){
  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,.3,20),skin);neck.position.y=2.54;mannequin.add(neck);
  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.82,10,24),dark);torso.position.y=1.78;torso.scale.set(1.12,1,.58);mannequin.add(torso);
  for(const s of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.9,8,16),skin);arm.position.set(s*.58,1.73,.02);arm.rotation.z=s*-.12;mannequin.add(arm);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.14,1.15,8,16),dark);leg.position.set(s*.2,.67,.02);mannequin.add(leg);const shoe=new THREE.Mesh(new THREE.BoxGeometry(.28,.14,.48),dark);shoe.position.set(s*.2,.08,.13);mannequin.add(shoe)}
- mannequinCloth=garmentShape(garmentColors[0],0);mannequinCloth.position.set(0,1.78,.27);mannequinCloth.scale.set(1.22,1.35,1);mannequin.add(mannequinCloth);
+ mannequinCloth=garmentShape(garmentColors[0],0);mannequinCloth.name='mannequin-outfit';mannequinCloth.position.set(0,1.78,.27);mannequinCloth.scale.set(1.22,1.35,1);mannequin.add(mannequinCloth);
+ // Two secondary full-body display mannequins create a boutique-style presentation trio.
+ for(const [side,look] of [[-1,1],[1,2]]){
+  const display=mannequin.clone(true);
+  const oldOutfit=display.getObjectByName('mannequin-outfit');if(oldOutfit)display.remove(oldOutfit);
+  display.position.set(side*2.55,.12,-1.35);display.scale.setScalar(.68);display.rotation.y=side*.16;
+  display.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  const outfit=garmentShape(garmentColors[look],look);outfit.position.set(0,1.78,.27);outfit.scale.set(1.22,1.35,1);display.add(outfit);scene.add(display);
+  const stand=new THREE.Mesh(new THREE.CylinderGeometry(.48,.52,.12,40),mat(0x75634c,.35,.25));stand.position.set(side*2.55,.06,-1.35);stand.castShadow=true;scene.add(stand);
+  const trim=new THREE.Mesh(new THREE.TorusGeometry(.46,.012,8,48),brass);trim.rotation.x=Math.PI/2;trim.position.set(side*2.55,.125,-1.35);scene.add(trim);
+ }
  // Two boutique rails with individual hanging looks.
  makeRail(-4.65,-1);makeRail(4.65,1);
  const positions=[[-4.65,-1.55],[-4.65,-.45],[-4.65,.65],[-4.65,1.75],[4.65,-1.55],[4.65,-.45],[4.65,.65],[4.65,1.75]];
