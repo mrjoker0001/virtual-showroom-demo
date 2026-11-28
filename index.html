@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171a16">
+  <meta name="description" content="Explore Atelier, an immersive virtual fashion showroom demo by KB Software Group.">
+  <title>Atelier — Virtual Showroom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+  </script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="grain"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Atelier home"><span class="brand-mark">A</span><span>ATELIER</span></a>
+    <div class="developer">AN EXPERIENCE BY <strong>KB SOFTWARE GROUP</strong></div>
+    <a class="top-link" href="#collection">COLLECTION <span>↗</span></a>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> THE FUTURE OF RETAIL</p>
+        <h1>Step inside.<br><em>Discover more.</em></h1>
+        <p class="intro">A new way to experience a collection. Explore the space, discover the pieces, and connect with the people behind them.</p>
+        <a class="primary-btn" href="#showroom">ENTER THE SHOWROOM <span>↗</span></a>
+        <div class="hero-note"><span class="note-line"></span> IMMERSIVE COMMERCE CONCEPT / 01</div>
+      </div>
+      <div class="hero-art" aria-label="Abstract architectural showroom artwork">
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+        <div class="art-sun"></div><div class="art-pillar pillar-a"></div><div class="art-pillar pillar-b"></div>
+        <div class="art-floor"></div><div class="art-caption">FORM / LIGHT / SPACE <span>EST. MMXXVI</span></div>
+      </div>
+      <div class="hero-index">01 <span>/</span> 03</div>
+    </section>
+    <section class="showroom-section" id="showroom">
+      <div class="section-heading"><div><p class="eyebrow">01 — THE EXPERIENCE</p><h2>Your showroom,<br><em>without boundaries.</em></h2></div><p class="section-desc">Move around the virtual space and select a piece to reveal its story. This interactive concept is designed to make browsing feel like visiting in person.</p></div>
+      <div class="showroom-shell">
+        <div class="scene-wrap"><div id="scene" role="img" aria-label="Interactive 3D virtual showroom"></div><div class="scene-hint"><span>↔</span> DRAG TO EXPLORE <i>·</i> SCROLL TO ZOOM</div><div class="scene-tag">ATELIER / GALLERY 001</div></div>
+        <aside class="product-panel">
+          <p class="eyebrow">CURATED SELECTION</p><div class="product-count">0<span>1</span> — 04</div>
+          <div class="product-swatch" id="swatch"></div>
+          <p class="product-category" id="category">SIGNATURE / OUTERWEAR</p>
+          <h3 id="product-name">The Form<br>Overcoat</h3>
+          <p class="product-description" id="product-description">A considered silhouette with a soft structure and timeless finish.</p>
+          <div class="product-meta"><span>REFERENCE</span><strong id="product-ref">AT-001</strong></div>
+          <div class="product-meta"><span>PRICE GUIDE</span><strong id="product-price">PKR 24,500</strong></div>
+          <div class="product-actions"><button class="outline-btn" id="prev" aria-label="Previous product">←</button><button class="outline-btn" id="next" aria-label="Next product">→</button><a class="primary-btn enquire" id="enquire" href="https://wa.me/?text=Hello%2C%20I%27m%20interested%20in%20The%20Form%20Overcoat" target="_blank" rel="noopener">ENQUIRE <span>↗</span></a></div>
+        </aside>
+      </div>
+      <div class="drag-note">A SMALL PREVIEW OF WHAT YOUR BRAND COULD BECOME.</div>
+    </section>
+    <section class="collection" id="collection"><div><p class="eyebrow">02 — BEYOND THE SCREEN</p><h2>Make space for<br><em>your next chapter.</em></h2></div><p>From fashion and furniture to showrooms and product launches, immersive digital spaces can help customers understand a brand before they ever walk through its door.</p></section>
+  </main>
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">A</span><span>ATELIER</span></a><div class="footer-center">CRAFTED TO BE EXPERIENCED.<br><span>DEVELOPED BY <strong>KB SOFTWARE GROUP</strong></span></div><div class="footer-right">CRAFTING DIGITAL EXPERIENCES <span>© 2026</span></div></footer>
+</body>
+</html>
