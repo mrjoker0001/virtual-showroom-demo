@@ -17,7 +17,7 @@ function renderProduct(){
  if(typeof dressMannequin==='function')dressMannequin(active);
 }
 const host=$('scene');
-let scene,camera,renderer,raycaster,mouse,theta=0,phi=1.24,radius=10.8,dragging=false,downX=0,downY=0,lastX=0,lastY=0,mannequinCloth,railItems=[];
+let scene,camera,renderer,raycaster,mouse,boutiqueMannequin,theta=0,phi=1.24,radius=10.8,dragging=false,downX=0,downY=0,lastX=0,lastY=0,mannequinCloth,railItems=[];
 const garmentColors=products.map(p=>new THREE.MeshStandardMaterial({color:p.color,roughness:.82,side:THREE.DoubleSide}));
 function mat(color,roughness=.75,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
 function addBox(parent,w,h,d,material,pos){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
@@ -67,7 +67,7 @@ function buildBoutique(){
  // Center presentation platform and mannequin.
  const plinth=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.32,.2,64),mat(0x9c9279,.38,.22));plinth.position.set(0,.04,.25);plinth.receiveShadow=true;scene.add(plinth);
  const rim=new THREE.Mesh(new THREE.TorusGeometry(1.18,.018,8,80),brass);rim.rotation.x=Math.PI/2;rim.position.set(0,.15,.25);scene.add(rim);
- const mannequin=new THREE.Group();mannequin.position.set(0,.2,.25);scene.add(mannequin);
+ const mannequin=new THREE.Group();boutiqueMannequin=mannequin;mannequin.position.set(0,.2,.25);scene.add(mannequin);
  const skin=mat(0xb8a18a,.65),dark=mat(0x242923,.82);
  const head=new THREE.Mesh(new THREE.SphereGeometry(.31,32,28),skin);head.position.y=2.82;mannequin.add(head);
  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,.3,20),skin);neck.position.y=2.54;mannequin.add(neck);
@@ -95,7 +95,7 @@ function buildBoutique(){
 }
 function updateCamera(){if(!camera)return;const target=new THREE.Vector3(0,1.65,-.2);camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target)}
 function resize(){if(!renderer||!host.clientWidth)return;camera.aspect=host.clientWidth/Math.max(1,host.clientHeight);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)}
-function dressMannequin(index){if(!mannequinCloth)return;mannequin.remove(mannequinCloth);mannequinCloth=garmentShape(garmentColors[index],index);mannequinCloth.position.set(0,1.78,.27);mannequinCloth.scale.set(1.22,1.35,1);mannequin.add(mannequinCloth)}
+function dressMannequin(index){if(!mannequinCloth||!boutiqueMannequin)return;boutiqueMannequin.remove(mannequinCloth);mannequinCloth=garmentShape(garmentColors[index],index);mannequinCloth.position.set(0,1.78,.27);mannequinCloth.scale.set(1.22,1.35,1);boutiqueMannequin.add(mannequinCloth)}
 function highlightRail(){railItems.forEach((g,i)=>{g.scale.set(.78,.78,.78);if(i%4===active)g.scale.set(.86,.86,.86)})}
 function animate(){requestAnimationFrame(animate);if(renderer&&scene&&camera)renderer.render(scene,camera)}
 $('prev').addEventListener('click',()=>{active=(active+products.length-1)%products.length;renderProduct();highlightRail()});
