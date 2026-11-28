@@ -10,3 +10,11 @@
 @media(max-width:900px){.hero{grid-template-columns:1fr;padding:75px 7vw;gap:42px}.hero-art{height:390px}.showroom-shell{grid-template-columns:minmax(0,1fr) 290px}.studio-grid{grid-template-columns:1fr}.avatar-stage{min-height:600px}.studio-controls{padding:28px}.section-heading,.studio-top{align-items:start;gap:24px}.section-desc,.studio-lead{max-width:300px}}
 @media(max-width:700px){.topbar{height:68px;padding:0 5vw}.developer{display:none}.hero{padding:66px 6vw 72px;min-height:0}.hero-art{height:310px;border-width:6px}.hero-note{margin-top:42px}.showroom-section,.fashion-studio{padding:72px 5vw}.section-heading,.studio-top{display:block}.section-desc,.studio-lead{margin:22px 0 0}.showroom-shell{grid-template-columns:1fr}.scene-wrap{min-height:440px}.product-panel{min-height:420px}.camera-tools span{display:none}.collection{padding:72px 7vw;display:block}.collection p:last-child{margin-top:25px}footer{padding:24px 5vw;gap:14px;flex-wrap:wrap}.footer-center{order:3;width:100%;text-align:left}.footer-right{font-size:7px}.studio-grid{min-height:0}.avatar-stage{min-height:550px}.studio-controls{padding:24px 20px}.garment-list{max-height:230px}}
 @media(max-width:420px){.top-link{font-size:8px}.brand{font-size:11px}.hero-art{height:260px}.scene-wrap{min-height:360px}.product-panel{padding:27px 21px}.avatar-stage{min-height:490px}.stage-controls{left:8px;right:8px;bottom:17px;gap:6px}.glass-btn{padding:10px 11px;font-size:7px}.footer-right{max-width:120px}}
+
+/* First-person navigation controls */
+.camera-tools button.active{background:#b18d5b;border-color:#e7d3ad;color:#fffaf0}
+.walk-pad{position:absolute;left:18px;bottom:74px;z-index:3;display:none;gap:5px;flex-direction:column;align-items:center;touch-action:none}
+.walk-pad>div{display:flex;gap:5px}
+.walk-pad button{width:42px;height:42px;border:1px solid #fff8e988;background:#382b20b8;color:#fff8e9;font:18px "DM Sans",sans-serif;backdrop-filter:blur(10px);cursor:pointer;box-shadow:0 4px 14px #20160e33}
+.walk-pad button:active{background:#b18d5b}
+@media(max-width:700px){.walk-pad{display:flex}.camera-tools{right:12px;bottom:15px}.camera-tools button{padding:9px 10px;font-size:7px}}
