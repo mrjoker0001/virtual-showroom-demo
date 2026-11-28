@@ -104,7 +104,18 @@ function buildBoutique(){
  positions.forEach(([x,z])=>{const slot=x<0?leftSlot++:rightSlot++;const idx=x<0?[0,1,1,3][slot]:[2,2,3,2][slot];const g=garmentShape(garmentColors[idx],idx);g.position.set(x+(x<0?.1:-.1),1.48,z);g.scale.set(.78,.78,.78);g.userData.baseScale=.78;g.userData.product=idx;g.userData.baseRotation=(slot%2===0?-.025:.025);g.userData.swayOffset=slot*.72+(x<0?0:2);g.traverse(o=>{if(o.isMesh)o.userData.product=idx});scene.add(g);railItems.push(g)});
  // Boutique display tables, folded pieces and a glowing brand wall.
  const tableMat=mat(0x604832,.38,.22);
- for(const x of [-2.65,2.65]){addBox(scene,1.05,.14,1.4,tableMat,[x,.65,-3.55]);for(const dx of [-.42,.42])addBox(scene,.07,.65,.07,brass,[x+dx,.31,-3.55]);}
+ const foldedMats=[mat(0x8a7860,.94),mat(0x343c36,.92),mat(0xb6a28b,.96),mat(0x7b4548,.94)];
+ function foldedStack(x,z,offset=0){
+  for(let layer=0;layer<3;layer++){
+   const shape=new THREE.Shape();shape.moveTo(-.34,-.22);shape.lineTo(.34,-.22);shape.quadraticCurveTo(.39,-.22,.39,-.17);shape.lineTo(.39,.17);shape.quadraticCurveTo(.39,.22,.34,.22);shape.lineTo(-.34,.22);shape.quadraticCurveTo(-.39,.22,-.39,.17);shape.lineTo(-.39,-.17);shape.quadraticCurveTo(-.39,-.22,-.34,-.22);
+   const piece=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.075,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.018,bevelThickness:.012}),foldedMats[(layer+offset)%foldedMats.length]);
+   piece.rotation.x=-Math.PI/2;piece.rotation.z=(layer-1)*.035;piece.position.set(x+(layer%2)*.035,.755+layer*.075,z+(layer%2)*.025);piece.castShadow=true;piece.receiveShadow=true;scene.add(piece);
+   const fold=new THREE.Mesh(new THREE.BoxGeometry(.025,.008,.32),mat(0xe3d5c0,.96));fold.position.set(x-.18+(layer%2)*.035,.84+layer*.075,z+.015);fold.rotation.y=(layer-1)*.035;scene.add(fold);
+  }
+  const tag=addBox(scene,.13,.018,.085,mat(0xe9ddc8,.85),[x+.27,.91,z+.18]);tag.rotation.y=-.18;
+  const tagLine=addBox(scene,.006,.003,.045,brass,[x+.27,.922,z+.18]);tagLine.rotation.y=-.18;
+ }
+ for(const [i,x] of [-2.65,2.65].entries()){addBox(scene,1.05,.14,1.4,tableMat,[x,.65,-3.55]);for(const dx of [-.42,.42])addBox(scene,.07,.65,.07,brass,[x+dx,.31,-3.55]);foldedStack(x,-3.55,i);}
  const logo=addBox(scene,3.25,.92,.08,panel,[0,4.28,-6.22]);
  const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=256;
  const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#514332';signCtx.fillRect(0,0,1024,256);
