@@ -96,7 +96,7 @@ function garmentShape(material,kind=0,withHanger=true){
   shape.quadraticCurveTo(-.34,.42,-shoulder,.70);
   shape.closePath();
  }
- const panelGeometry=new THREE.ExtrudeGeometry(shape,{depth:.085,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.018,bevelThickness:.012,curveSegments:20});
+ const panelGeometry=new THREE.ExtrudeGeometry(shape,{depth:.038,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.009,bevelThickness:.008,curveSegments:24});
  // Gently bow the front panel outward and let the lower fabric fall in a soft vertical wave.
  // This adds real geometric volume rather than relying on painted highlights alone.
  const panelPositions=panelGeometry.attributes.position;
@@ -522,9 +522,9 @@ function buildBoutique(){
  positions.forEach(([x,z])=>{
   const slot=x<0?leftSlot++:rightSlot++,idx=x<0?[0,1,1,3][slot]:[2,2,3,2][slot];
   const g=garmentShape(garmentColors[idx],idx);
-  // Slightly staggered depth and height creates a curated, non-rigid boutique rail.
+  // Lift each garment so its brass hanger hook meets the rail bar; stagger the pieces subtly.
   const sideOffset=((slot%2===0)?-.055:.055)*(x<0?1:-1);
-  g.position.set(x+(x<0?.1:-.1)+sideOffset,1.48+(slot%2===0?.012:-.012),z);
+  g.position.set(x+(x<0?.1:-.1)+sideOffset,1.75+(slot%2===0?.012:-.012),z);
   g.scale.set(.78,.78,.78);g.userData.baseScale=.78;g.userData.product=idx;
   g.userData.baseRotation=(slot%2===0?-.018:.018);
   g.userData.baseY=g.position.y;g.userData.baseZ=g.position.z;
