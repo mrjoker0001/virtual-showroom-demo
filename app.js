@@ -30,6 +30,20 @@ function wovenFabricTexture(seed){
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(1.35,1.35);texture.anisotropy=4;return texture;
 }
 const garmentColors=products.map((p,i)=>new THREE.MeshStandardMaterial({color:p.color,map:wovenFabricTexture(i+1),roughness:.9,side:THREE.DoubleSide}));
+function marbleFloorTexture(){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;
+ const ctx=canvas.getContext('2d');
+ const base=ctx.createLinearGradient(0,0,1024,1024);base.addColorStop(0,'#e9e1d4');base.addColorStop(.48,'#d8cdbd');base.addColorStop(1,'#eee7dc');
+ ctx.fillStyle=base;ctx.fillRect(0,0,1024,1024);
+ for(let i=0;i<19;i++){
+  const x=(i*173+67)%1024,y=(i*257+113)%1024;
+  ctx.beginPath();ctx.moveTo(x-180,y-90);ctx.bezierCurveTo(x-70,y-35,x+40,y+55,x+210,y+135);ctx.bezierCurveTo(x+255,y+155,x+285,y+175,x+330,y+165);
+  ctx.strokeStyle=i%3===0?'rgba(153,132,105,.16)':'rgba(255,255,255,.42)';ctx.lineWidth=i%4===0?5:2.2;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x-85,y-46);ctx.quadraticCurveTo(x+5,y+12,x+92,y+80);ctx.strokeStyle='rgba(164,145,120,.10)';ctx.lineWidth=1.4;ctx.stroke();
+ }
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(2.1,1.8);tex.anisotropy=8;return tex;
+}
+
 function mat(color,roughness=.75,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
 function addBox(parent,w,h,d,material,pos){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 function garmentShape(material,kind=0,withHanger=true){
@@ -147,7 +161,14 @@ function buildBoutique(){
   lens.rotation.x=-Math.PI/2;lens.position.set(x,5.765,z);scene.add(lens);
   const bounce=new THREE.PointLight(0xffd8a8,1.15,3.2);bounce.position.set(x,4.85,z);scene.add(bounce);
  }
- const floor=addBox(scene,15,.16,13,mat(0xc8b99f,.28,.12),[0,-.13,-.2]);
+ const floorMat=new THREE.MeshPhysicalMaterial({color:0xffffff,map:marbleFloorTexture(),roughness:.27,metalness:.035,clearcoat:.22,clearcoatRoughness:.32});
+ const floor=addBox(scene,15,.16,13,floorMat,[0,-.13,-.2]);
+ const floorInlay=mat(0xb49a6b,.28,.72);
+ for(const z of [-6.35,5.95]){const line=new THREE.Mesh(new THREE.BoxGeometry(14.55,.012,.018),floorInlay);line.position.set(0,-.043,z);scene.add(line)}
+ for(const x of [-7.22,7.22]){const line=new THREE.Mesh(new THREE.BoxGeometry(.018,.012,12.3),floorInlay);line.position.set(x,-.043,-.2);scene.add(line)}
+ const jointMat=new THREE.MeshBasicMaterial({color:0xb9aa96,transparent:true,opacity:.2});
+ for(const x of [-3.75,0,3.75]){const joint=new THREE.Mesh(new THREE.BoxGeometry(.008,.002,11.8),jointMat);joint.position.set(x,-.048,-.2);scene.add(joint)}
+ for(const z of [-4.1,.2,4.5]){const joint=new THREE.Mesh(new THREE.BoxGeometry(14.2,.002,.008),jointMat);joint.position.set(0,-.048,z);scene.add(joint)}
  const back=addBox(scene,15,6,.22,mat(0xe7ddce,.82),[0,2.85,-6.45]);
  const left=addBox(scene,.22,6,13,mat(0xd8c9b4,.82),[-7.45,2.85,-.2]);
  const right=addBox(scene,.22,6,13,mat(0x292f29,.82),[7.45,2.85,-.2]);
