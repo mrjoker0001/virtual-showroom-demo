@@ -979,7 +979,25 @@ function renderFittingGarment(){
   for(const side of [-1,1]){
    seam([[side*.12,.3,.305],[side*.18,.08,.306],[side*.2,-.17,.3]],.005,fabric);
   }
-  if(item.category==='outerwear'){
+  if(chosenAvatar==='men'&&item.category!=='outerwear'){
+    // A crisp shirt collar, button stand and chest pocket create a recognisable menswear finish.
+    const collar=new THREE.Shape();
+    collar.moveTo(-.17,.77);collar.lineTo(-.045,.68);collar.lineTo(-.015,.79);collar.lineTo(-.105,.87);collar.closePath();
+    add(new THREE.ExtrudeGeometry(collar,{depth:.025,bevelEnabled:true,bevelSegments:2,bevelSize:.004,bevelThickness:.003}),trim,[-.015,0,.305]);
+    add(new THREE.ExtrudeGeometry(collar,{depth:.025,bevelEnabled:true,bevelSegments:2,bevelSize:.004,bevelThickness:.003}),trim,[.015,0,.305],[-1,1,1]);
+    seam([[0,.66,.326],[0,.4,.326],[0,.12,.326],[0,-.22,.32]],.008,trim);
+    for(const y of [.52,.34,.16,-.02,-.20])add(new THREE.SphereGeometry(.012,12,10),trim,[.018,y,.337]);
+    seam([[.19,.48,.31],[.29,.46,.31],[.29,.30,.31],[.19,.30,.31],[.19,.48,.31]],.006,trim);
+   }else if(chosenAvatar==='women'){
+    // Softer neckline and shaped waist darts give women's tops a separate tailored silhouette.
+    seam([[-.18,.78,.31],[-.12,.70,.315],[0,.67,.32],[.12,.70,.315],[.18,.78,.31]],.012,trim);
+    for(const side of [-1,1]){
+     seam([[side*.13,.22,.31],[side*.16,.02,.315],[side*.19,-.20,.30]],.006,trim);
+     seam([[side*.31,.39,.30],[side*.28,.14,.31],[side*.25,-.12,.30]],.005,fabric);
+    }
+    seam([[-.22,-.23,.30],[0,-.26,.315],[.22,-.23,.30]],.009,trim);
+   }
+   if(item.category==='outerwear'){
    // A recessed centre opening and two shaped front facings give the jacket a layered open-front read.
    const facingMat=new THREE.MeshStandardMaterial({color:0x4a4035,roughness:.9,side:THREE.DoubleSide});
    const opening=new THREE.Shape();
