@@ -222,7 +222,7 @@ function garmentShape(material,kind=0,withHanger=true){
  rearGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(rearUvs,2));
  rearGeometry.setIndex(rearIndices);rearGeometry.computeVertexNormals();
  const rearMaterial=material.clone();rearMaterial.side=THREE.DoubleSide;
- const rearPanel=new THREE.Mesh(rearGeometry,rearMaterial);rearPanel.castShadow=true;rearPanel.receiveShadow=true;g.add(rearPanel);
+ const rearPanel=new THREE.Mesh(rearGeometry,rearMaterial);rearPanel.castShadow=true;rearPanel.receiveShadow=true;rearPanel.userData.hangingRear=true;rearPanel.userData.basePositions=new Float32Array(rearPositions);rearPanel.userData.rows=rearRows.length-1;rearPanel.userData.cols=rearCols-1;g.add(rearPanel);
  // Rear drape folds follow gravity from the shoulder and gather gently toward the hem.
  const rearFoldMaterial=new THREE.MeshStandardMaterial({color:0xf0e6d8,roughness:1,transparent:true,opacity:.17});
  for(const side of [-1,0,1]){
@@ -320,7 +320,7 @@ function garmentShape(material,kind=0,withHanger=true){
    const sleeveGeo=new THREE.BufferGeometry();
    sleeveGeo.setAttribute('position',new THREE.Float32BufferAttribute(sleevePositions,3));
    sleeveGeo.setIndex(sleeveIndices);sleeveGeo.computeVertexNormals();
-   const sleeve=new THREE.Mesh(sleeveGeo,material);sleeve.castShadow=true;sleeve.receiveShadow=true;g.add(sleeve);
+   const sleeve=new THREE.Mesh(sleeveGeo,material);sleeve.castShadow=true;sleeve.receiveShadow=true;sleeve.userData.hangingSleeve=true;sleeve.userData.basePositions=new Float32Array(sleevePositions);sleeve.userData.rings=sleeveRings;sleeve.userData.segments=sleeveSegments;g.add(sleeve);
    // Rounded shoulder cap overlaps the bodice edge for a continuous tailored silhouette.
    const shoulderCap=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),material);
    shoulderCap.position.set(side*.305,.505,.055);
@@ -729,7 +729,60 @@ function tickWalk(){if(!walkMode)return;const f=new THREE.Vector3(Math.sin(walkY
 function resize(){if(!renderer||!host.clientWidth)return;camera.aspect=host.clientWidth/Math.max(1,host.clientHeight);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)}
 function dressMannequin(index){if(!mannequinCloth||!boutiqueMannequin)return;if(mannequinCloth.parent)mannequinCloth.parent.remove(mannequinCloth);mannequinCloth=garmentShape(garmentColors[index],index,false);if(realMannequin){mannequinCloth.position.set(0,1.02,.23);mannequinCloth.scale.set(1.08,1.12,1);realMannequin.add(mannequinCloth)}else{mannequinCloth.position.set(0,1.78,.27);mannequinCloth.scale.set(1.22,1.35,1);boutiqueMannequin.add(mannequinCloth)}}
 function highlightRail(){railItems.forEach((g,i)=>{const base=g.userData.baseScale||.78;const selected=(g.userData.product===active);const scale=selected?base*1.08:base;g.scale.set(scale,scale,scale)})}
-function animate(){requestAnimationFrame(animate);tickWalk();updateCamera();const t=performance.now()*.001;railItems.forEach((g,i)=>{if(g.userData.swayOffset!==undefined){const phase=t*.82+g.userData.swayOffset,strength=g.userData.swayStrength||.014;g.rotation.x=g.userData.baseRotation+Math.sin(phase)*strength;g.rotation.z=Math.sin(phase*.72+.6)*strength*.62;g.rotation.y=Math.sin(phase*.54+1.1)*strength*.42;g.position.y=g.userData.baseY+Math.sin(phase*1.08)*.004;g.position.z=g.userData.baseZ+Math.sin(phase*.68+.4)*.006;g.traverse(o=>{if(!o.isMesh||!o.userData.hangingCloth)return;const p=o.geometry.attributes.position,base=o.userData.basePositions,rows=o.userData.rows,cols=o.userData.cols;for(let row=0;row<=rows;row++){const v=row/rows,weight=v*v;for(let col=0;col<=cols;col++){const k=(row*(cols+1)+col)*3,u=col/cols,edge=Math.sin(u*Math.PI);const flutter=Math.sin(t*1.65+g.userData.swayOffset+u*3.4+v*2.1)*.006*weight*edge;const billow=Math.sin(t*.92+g.userData.swayOffset+u*2.2)*.004*weight*edge;p.setXYZ(k/3,base[k]+(u-.5)*flutter,base[k+1],base[k+2]+flutter+billow)}}p.needsUpdate=true;o.geometry.computeVertexNormals()})}});if(productSpin){const display=realMannequin||boutiqueMannequin;if(display)display.rotation.y+=.008}if(renderer&&scene&&camera)renderer.render(scene,camera)}
+function animate(){
+ requestAnimationFrame(animate);tickWalk();updateCamera();
+ const t=performance.now()*.001;
+ railItems.forEach((g,i)=>{
+  if(g.userData.swayOffset===undefined)return;
+  const phase=t*.82+g.userData.swayOffset,strength=g.userData.swayStrength||.014;
+  g.rotation.x=g.userData.baseRotation+Math.sin(phase)*strength;
+  g.rotation.z=Math.sin(phase*.72+.6)*strength*.62;
+  g.rotation.y=Math.sin(phase*.54+1.1)*strength*.42;
+  g.position.y=g.userData.baseY+Math.sin(phase*1.08)*.004;
+  g.position.z=g.userData.baseZ+Math.sin(phase*.68+.4)*.006;
+  g.traverse(o=>{
+   if(!o.isMesh)return;
+   const p=o.geometry.attributes.position;
+   if(o.userData.hangingCloth){
+    const base=o.userData.basePositions,rows=o.userData.rows,cols=o.userData.cols;
+    for(let row=0;row<=rows;row++){
+     const v=row/rows,weight=v*v;
+     for(let col=0;col<=cols;col++){
+      const k=(row*(cols+1)+col)*3,u=col/cols,edge=Math.sin(u*Math.PI);
+      const flutter=Math.sin(t*1.65+g.userData.swayOffset+u*3.4+v*2.1)*.006*weight*edge;
+      const billow=Math.sin(t*.92+g.userData.swayOffset+u*2.2)*.004*weight*edge;
+      p.setXYZ(k/3,base[k]+(u-.5)*flutter,base[k+1],base[k+2]+flutter+billow);
+     }
+    }
+    p.needsUpdate=true;o.geometry.computeVertexNormals();
+   }else if(o.userData.hangingRear){
+    const base=o.userData.basePositions,rows=o.userData.rows,cols=o.userData.cols;
+    for(let row=0;row<=rows;row++){
+     const v=row/rows,weight=v*v;
+     for(let col=0;col<=cols;col++){
+      const k=(row*(cols+1)+col)*3,u=col/cols,edge=Math.sin(u*Math.PI);
+      const ripple=Math.sin(t*1.22+g.userData.swayOffset+u*4+v*2)*.004*weight*edge;
+      p.setXYZ(k/3,base[k]+ripple*.35,base[k+1],base[k+2]-ripple);
+     }
+    }
+    p.needsUpdate=true;o.geometry.computeVertexNormals();
+   }else if(o.userData.hangingSleeve){
+    const base=o.userData.basePositions,rings=o.userData.rings,segments=o.userData.segments;
+    for(let ring=0;ring<=rings;ring++){
+     const v=ring/rings,weight=v*v;
+     for(let seg=0;seg<=segments;seg++){
+      const k=(ring*(segments+1)+seg)*3,a=seg/segments*Math.PI*2;
+      const sway=Math.sin(t*1.3+g.userData.swayOffset+g.userData.baseRotation*12+a*.7)*.0035*weight;
+      p.setXYZ(k/3,base[k]+sway,base[k+1],base[k+2]+Math.cos(a)*sway);
+     }
+    }
+    p.needsUpdate=true;o.geometry.computeVertexNormals();
+   }
+  });
+ });
+ if(productSpin){const display=realMannequin||boutiqueMannequin;if(display)display.rotation.y+=.008}
+ if(renderer&&scene&&camera)renderer.render(scene,camera);
+}
 $('prev').addEventListener('click',()=>{active=(active+products.length-1)%products.length;renderProduct();highlightRail()});
 $('next').addEventListener('click',()=>{active=(active+1)%products.length;renderProduct();highlightRail()});
 renderProduct();
