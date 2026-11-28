@@ -544,30 +544,40 @@ document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',(
  document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));
  $('avatarCaption').textContent=chosenAvatar.toUpperCase()+"'S AVATAR · "+b.dataset.view.toUpperCase()+" VIEW";
 }));
+let uploadedFaceImage=null,faceZoom=1,faceVertical=0;
+function renderFaceTexture(){
+ if(!uploadedFaceImage||!fittingFaceMesh)return;
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;
+ const ctx=canvas.getContext('2d');ctx.clearRect(0,0,512,512);
+ ctx.save();ctx.beginPath();ctx.ellipse(256,256,226,250,0,0,Math.PI*2);ctx.clip();
+ const scale=Math.max(450/uploadedFaceImage.width,510/uploadedFaceImage.height)*faceZoom,w=uploadedFaceImage.width*scale,h=uploadedFaceImage.height*scale;
+ ctx.drawImage(uploadedFaceImage,(512-w)/2,(512-h)/2+faceVertical,w,h);ctx.restore();
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ if(fittingFaceMesh.material.map)fittingFaceMesh.material.map.dispose();
+ fittingFaceMesh.material.map=texture;fittingFaceMesh.material.needsUpdate=true;fittingFaceMesh.visible=true;
+}
 $('faceUpload')?.addEventListener('change',e=>{
- const file=e.target.files?.[0]; if(!file||!file.type.startsWith('image/'))return;
+ const file=e.target.files?.[0];if(!file)return;
+ if(!file.type.startsWith('image/')){alert('Please choose an image file.');e.target.value='';return}
  if(file.size>8*1024*1024){alert('Please choose a photo under 8 MB.');e.target.value='';return}
  const image=new Image();
  image.onload=()=>{
-  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;
-  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,512,512);
-  // Portrait crop sized for the curved front of the mannequin head.
-  ctx.save();ctx.beginPath();ctx.ellipse(256,256,226,250,0,0,Math.PI*2);ctx.clip();
-  const scale=Math.max(450/image.width,510/image.height),w=image.width*scale,h=image.height*scale;
-  ctx.drawImage(image,(512-w)/2,(512-h)/2,w,h);ctx.restore();
-  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
-  if(fittingFaceMesh.material.map)fittingFaceMesh.material.map.dispose();
-  fittingFaceMesh.material.map=texture;fittingFaceMesh.material.needsUpdate=true;fittingFaceMesh.visible=true;
-  $('removeFace').hidden=false;
+  uploadedFaceImage=image;faceZoom=1;faceVertical=0;
+  $('faceZoom').value='1';$('faceVertical').value='0';
+  renderFaceTexture();$('removeFace').hidden=false;$('faceAdjust').hidden=false;
   $('avatarCaption').textContent=chosenAvatar.toUpperCase()+"'S AVATAR · PHOTO PREVIEW";
   URL.revokeObjectURL(image.src);
  };
- image.onerror=()=>alert('Could not read this photo. Please try another image.');
+ image.onerror=()=>{alert('Could not read this photo. Please try another image.');URL.revokeObjectURL(image.src)};
  image.src=URL.createObjectURL(file);
 });
+$('faceZoom')?.addEventListener('input',e=>{faceZoom=Number(e.target.value);renderFaceTexture()});
+$('faceVertical')?.addEventListener('input',e=>{faceVertical=Number(e.target.value);renderFaceTexture()});
 $('removeFace')?.addEventListener('click',()=>{
+ uploadedFaceImage=null;
  if(fittingFaceMesh){if(fittingFaceMesh.material.map)fittingFaceMesh.material.map.dispose();fittingFaceMesh.material.map=null;fittingFaceMesh.material.needsUpdate=true;fittingFaceMesh.visible=false}
- $('faceUpload').value='';$('removeFace').hidden=true;$('facePreview').hidden=true;$('faceInitial').hidden=false;
+ $('faceUpload').value='';$('removeFace').hidden=true;$('faceAdjust').hidden=true;$('facePreview').hidden=true;$('faceInitial').hidden=false;
+ $('avatarCaption').textContent=chosenAvatar.toUpperCase()+"'S AVATAR · FRONT VIEW";
 });
 const avatarMount=$('avatar3d');let avatarDrag=false,avatarLastX=0;
 avatarMount?.addEventListener('pointerdown',e=>{avatarDrag=true;avatarLastX=e.clientX;avatarMount.setPointerCapture?.(e.pointerId)});
