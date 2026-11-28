@@ -861,12 +861,15 @@ function buildFittingMannequin(){
  // Keep the lathed body upright: the shoulder line now meets the neck and arm joints,
  // while the narrower lower profile falls naturally toward the waist.
  add(torsoGeo,clothMat,[0,-.12,0]);
- // Shoulders, arms and hands.
- add(new THREE.SphereGeometry(.22,24,20),clothMat,[-.43,.72,0],[1.05,.75,.9]);
- add(new THREE.SphereGeometry(.22,24,20),clothMat,[.43,.72,0],[1.05,.75,.9]);
+ // Shoulders, articulated upper arms, elbows, forearms and hands.
+ add(new THREE.SphereGeometry(.22,32,24),clothMat,[-.43,.72,0],[1.08,.78,.92]);
+ add(new THREE.SphereGeometry(.22,32,24),clothMat,[.43,.72,0],[1.08,.78,.92]);
  for(const side of [-1,1]){
-   add(new THREE.CapsuleGeometry(.105,.72,8,16),clothMat,[side*.59,.18,0],[1,1,1],[0,0,side*-.09]);
-   add(new THREE.SphereGeometry(.115,20,16),skinMat,[side*.65,-.34,0],[.82,1.15,.75]);
+   // The gentle outward angle keeps the arms clear of the waist and gives garments room at the sides.
+   add(new THREE.CapsuleGeometry(.105,.34,10,20),clothMat,[side*.53,.43,.005],[1,1,1],[0,0,side*-.17]);
+   add(new THREE.SphereGeometry(.105,24,20),clothMat,[side*.60,.20,.012],[1,1,1]);
+   add(new THREE.CapsuleGeometry(.092,.34,10,20),clothMat,[side*.65,-.045,.025],[1,1,1],[0,0,side*-.045]);
+   add(new THREE.SphereGeometry(.105,24,20),skinMat,[side*.67,-.32,.035],[.82,1.12,.78]);
    add(new THREE.CapsuleGeometry(.135,.88,8,18),darkMat,[side*.2,-1.12,0],[1,1,1]);
    add(new THREE.SphereGeometry(.16,20,16),darkMat,[side*.2,-1.62,.08],[1,.48,1.45]);
  }
