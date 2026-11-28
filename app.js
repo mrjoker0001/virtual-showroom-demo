@@ -18,7 +18,8 @@ function renderProduct(){
  if(typeof dressMannequin==='function')dressMannequin(active);
 }
 const host=$('scene');
-let scene,camera,renderer,raycaster,mouse,boutiqueMannequin,theta=0,phi=1.24,radius=7.8,dragging=false,downX=0,downY=0,lastX=0,lastY=0,mannequinCloth,railItems=[];
+let scene,camera,renderer,raycaster,mouse,boutiqueMannequin,realMannequin=null,theta=0,phi=1.24,radius=7.8,dragging=false,downX=0,downY=0,lastX=0,lastY=0,mannequinCloth,railItems=[];
+let walkMode=false,walkYaw=0,walkPitch=0,walkPosition=new THREE.Vector3(0,1.65,5.1),walkKeys={};
 const gltfLoader=new GLTFLoader();
 const garmentColors=products.map(p=>new THREE.MeshStandardMaterial({color:p.color,roughness:.82,side:THREE.DoubleSide}));
 function mat(color,roughness=.75,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
@@ -88,27 +89,42 @@ function buildBoutique(){
  raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
  const canvas=renderer.domElement;
  canvas.addEventListener('pointerdown',e=>{dragging=true;downX=lastX=e.clientX;downY=lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;theta-=dx*.006;phi=THREE.MathUtils.clamp(phi+dy*.004,.12,3.02);lastX=e.clientX;lastY=e.clientY;updateCamera()});
+ canvas.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;if(walkMode){walkYaw-=dx*.0045;walkPitch=THREE.MathUtils.clamp(walkPitch-dy*.003,-.72,.72)}else{theta-=dx*.006;phi=THREE.MathUtils.clamp(phi+dy*.004,.12,3.02)}lastX=e.clientX;lastY=e.clientY;updateCamera()});
  const stop=e=>{if(!dragging)return;dragging=false;if(Math.hypot(e.clientX-downX,e.clientY-downY)<7){const r=canvas.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(mouse,camera);const hit=raycaster.intersectObjects(railItems,true).find(h=>h.object.userData.product!==undefined);if(hit){active=hit.object.userData.product;renderProduct();highlightRail()}}};
  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',()=>dragging=false);
  canvas.addEventListener('wheel',e=>{radius=THREE.MathUtils.clamp(radius+e.deltaY*.012,3.2,13);updateCamera();e.preventDefault()},{passive:false});
- $('cameraReset')?.addEventListener('click',()=>{theta=0;phi=1.24;radius=7.8;updateCamera()});
+ $('cameraReset')?.addEventListener('click',()=>{walkMode=false;walkPosition.set(0,1.65,5.1);walkYaw=0;walkPitch=0;theta=0;phi=1.24;radius=7.8;setWalkButton();updateCamera()});
+ setupWalkControls();
  updateCamera();resize();window.addEventListener('resize',resize);animate();
 
 // Real CC0 fashion assets: load asynchronously; retain procedural fallbacks if unavailable.
 gltfLoader.load('https://files.innerscene.com/library/standing-mannequin-original-retail-fixture-84ea17f0/726be5dfdcddbbd754d4/standing-mannequin-original-retail-fixture.glb',gltf=>{
- const model=gltf.scene;const bounds=new THREE.Box3().setFromObject(model);const dims=bounds.getSize(new THREE.Vector3());model.scale.setScalar(2/Math.max(dims.y,.01));const scaled=new THREE.Box3().setFromObject(model);model.position.set(0,.16-scaled.min.y,.25);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(model);if(mannequinCloth){boutiqueMannequin.remove(mannequinCloth);mannequinCloth.position.set(0,1.02,.23);mannequinCloth.scale.set(1.08,1.12,1);model.add(mannequinCloth)}boutiqueMannequin.visible=false;
+ const model=gltf.scene;realMannequin=model;const bounds=new THREE.Box3().setFromObject(model);const dims=bounds.getSize(new THREE.Vector3());model.scale.setScalar(2/Math.max(dims.y,.01));const scaled=new THREE.Box3().setFromObject(model);model.position.set(0,.16-scaled.min.y,.25);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(model);if(mannequinCloth){boutiqueMannequin.remove(mannequinCloth);mannequinCloth.position.set(0,1.02,.23);mannequinCloth.scale.set(1.08,1.12,1);model.add(mannequinCloth)}boutiqueMannequin.visible=false;
 },undefined,err=>console.warn('CC0 mannequin model unavailable; using fallback.',err));
 gltfLoader.load('https://cdn.3dassets.dev/assets/35454/v1/model.glb',gltf=>{
  const jacket=gltf.scene;jacket.position.set(-4.55,2.58,-1.55);jacket.scale.setScalar(.92);jacket.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.product=0}});jacket.userData.product=0;scene.add(jacket);railItems.push(jacket);
 },undefined,err=>console.warn('CC0 jacket model unavailable; using fallback.',err));
 
 }
-function updateCamera(){if(!camera)return;const target=new THREE.Vector3(0,1.65,-.2);camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target)}
+function updateCamera(){if(!camera)return;if(walkMode){camera.position.copy(walkPosition);const dir=new THREE.Vector3(Math.sin(walkYaw)*Math.cos(walkPitch),Math.sin(walkPitch),-Math.cos(walkYaw)*Math.cos(walkPitch));camera.lookAt(walkPosition.clone().add(dir));return}const target=new THREE.Vector3(0,1.65,-.2);camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target)}
+function setWalkButton(){const b=$('walkToggle');if(b){b.textContent=walkMode?'EXIT WALK':'ENTER WALK';b.classList.toggle('active',walkMode)}}
+function setupWalkControls(){
+ const wrap=host?.parentElement;if(!wrap)return;
+ const tools=wrap.querySelector('.camera-tools');if(!tools)return;
+ const toggle=document.createElement('button');toggle.id='walkToggle';toggle.type='button';toggle.textContent='ENTER WALK';tools.insertBefore(toggle,tools.firstChild);
+ toggle.addEventListener('click',()=>{walkMode=!walkMode;if(walkMode){walkYaw=0;walkPitch=0;walkPosition.set(0,1.65,5.1)}setWalkButton();updateCamera()});
+ const pad=document.createElement('div');pad.className='walk-pad';pad.innerHTML='<button type="button" data-step="forward" aria-label="Walk forward">↑</button><div><button type="button" data-step="left" aria-label="Walk left">←</button><button type="button" data-step="back" aria-label="Walk backward">↓</button><button type="button" data-step="right" aria-label="Walk right">→</button></div>';
+ wrap.appendChild(pad);
+ pad.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(!walkMode){walkMode=true;setWalkButton()}moveWalk(b.dataset.step);updateCamera()}));
+ window.addEventListener('keydown',e=>{if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){walkKeys[e.key.toLowerCase()]=true;if(walkMode)e.preventDefault()}});
+ window.addEventListener('keyup',e=>{walkKeys[e.key.toLowerCase()]=false});
+}
+function moveWalk(direction){const forward=new THREE.Vector3(Math.sin(walkYaw),0,-Math.cos(walkYaw));const right=new THREE.Vector3(Math.cos(walkYaw),0,Math.sin(walkYaw));const v=direction==='forward'?forward:direction==='back'?forward.clone().negate():direction==='left'?right.clone().negate():right;walkPosition.addScaledVector(v,.7);walkPosition.x=THREE.MathUtils.clamp(walkPosition.x,-6.35,6.35);walkPosition.z=THREE.MathUtils.clamp(walkPosition.z,-5.45,5.35)}
+function tickWalk(){if(!walkMode)return;const f=new THREE.Vector3(Math.sin(walkYaw),0,-Math.cos(walkYaw));const r=new THREE.Vector3(Math.cos(walkYaw),0,Math.sin(walkYaw));let moved=false;const step=.075;for(const [key,v] of [['w',f],['arrowup',f],['s',f.clone().negate()],['arrowdown',f.clone().negate()],['d',r],['arrowright',r],['a',r.clone().negate()],['arrowleft',r.clone().negate()]])if(walkKeys[key]){walkPosition.addScaledVector(v,step);moved=true}if(moved){walkPosition.x=THREE.MathUtils.clamp(walkPosition.x,-6.35,6.35);walkPosition.z=THREE.MathUtils.clamp(walkPosition.z,-5.45,5.35);updateCamera()}}
 function resize(){if(!renderer||!host.clientWidth)return;camera.aspect=host.clientWidth/Math.max(1,host.clientHeight);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)}
 function dressMannequin(index){if(!mannequinCloth||!boutiqueMannequin)return;if(mannequinCloth.parent)mannequinCloth.parent.remove(mannequinCloth);mannequinCloth=garmentShape(garmentColors[index],index);if(realMannequin){mannequinCloth.position.set(0,1.02,.23);mannequinCloth.scale.set(1.08,1.12,1);realMannequin.add(mannequinCloth)}else{mannequinCloth.position.set(0,1.78,.27);mannequinCloth.scale.set(1.22,1.35,1);boutiqueMannequin.add(mannequinCloth)}}
 function highlightRail(){railItems.forEach((g,i)=>{g.scale.set(.78,.78,.78);if(i%4===active)g.scale.set(.86,.86,.86)})}
-function animate(){requestAnimationFrame(animate);if(renderer&&scene&&camera)renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);tickWalk();if(renderer&&scene&&camera)renderer.render(scene,camera)}
 $('prev').addEventListener('click',()=>{active=(active+products.length-1)%products.length;renderProduct();highlightRail()});
 $('next').addEventListener('click',()=>{active=(active+1)%products.length;renderProduct();highlightRail()});
 renderProduct();
