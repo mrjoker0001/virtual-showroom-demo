@@ -85,3 +85,66 @@ if($('avatarChoices')){document.querySelectorAll('[data-avatar]').forEach(b=>b.a
  $('rotateAvatar').addEventListener('click',()=>$('avatarFigure').classList.toggle('turn'));
  $('faceUpload').addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/'))return alert('Please choose an image file.');if(file.size>8*1024*1024)return alert('Please choose a photo under 8 MB.');const reader=new FileReader();reader.onload=()=>{$('facePreview').src=reader.result;$('facePreview').hidden=false;$('faceInitial').hidden=true};reader.readAsDataURL(file)});
  renderGarments();renderSelected();}
+
+
+// Phase 2: real Three.js mannequin scene (geometry-based 3D prototype).
+let fittingScene,fittingCamera,fittingRenderer,fittingModel,fittingShirt,fitSkin,fitScale=1,fitTurn=0;
+function buildFittingMannequin(){
+ const mount=$('avatar3d'); if(!mount||!THREE.WebGLRenderer)return;
+ fittingScene=new THREE.Scene();
+ fittingScene.background=null;
+ fittingCamera=new THREE.PerspectiveCamera(32,1,.1,50);
+ fittingCamera.position.set(0,1.45,7.6);
+ fittingRenderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ fittingRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ fittingRenderer.outputColorSpace=THREE.SRGBColorSpace;
+ fittingRenderer.toneMapping=THREE.ACESFilmicToneMapping;
+ fittingRenderer.toneMappingExposure=1.2;
+ mount.appendChild(fittingRenderer.domElement);
+ fittingScene.add(new THREE.HemisphereLight(0xf4ead7,0x41483d,2.1));
+ const key=new THREE.DirectionalLight(0xffe6ca,3.3);key.position.set(-3,5,5);fittingScene.add(key);
+ const rim=new THREE.DirectionalLight(0xc4d0a3,2.1);rim.position.set(4,3,-3);fittingScene.add(rim);
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(1.55,64),new THREE.MeshStandardMaterial({color:0x9d9a7c,roughness:.75,transparent:true,opacity:.18}));
+ floor.rotation.x=-Math.PI/2;floor.position.y=-1.68;fittingScene.add(floor);
+ fittingModel=new THREE.Group();fittingScene.add(fittingModel);
+ const skinMat=new THREE.MeshStandardMaterial({color:0xc99d7e,roughness:.78});
+ fitSkin=skinMat;
+ const clothMat=new THREE.MeshStandardMaterial({color:0xd7d0c2,roughness:.88});
+ fittingShirt=clothMat;
+ const darkMat=new THREE.MeshStandardMaterial({color:0x343c34,roughness:.9});
+ const add=(geo,mat,pos,scale,rot)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);if(scale)m.scale.set(...scale);if(rot)m.rotation.set(...rot);m.castShadow=true;fittingModel.add(m);return m};
+ // Head, neck and softly shaped torso.
+ add(new THREE.SphereGeometry(.34,40,32),skinMat,[0,1.35,0],[.82,1.12,.82]);
+ add(new THREE.CylinderGeometry(.13,.15,.28,24),skinMat,[0,.99,0]);
+ const torsoProfile=[new THREE.Vector2(.18,0),new THREE.Vector2(.31,.12),new THREE.Vector2(.39,.48),new THREE.Vector2(.48,.88),new THREE.Vector2(.43,1.05),new THREE.Vector2(.2,1.12)];
+ const torsoGeo=new THREE.LatheGeometry(torsoProfile,40);
+ const torso=add(torsoGeo,clothMat,[0,-.12,0]);torso.rotation.z=Math.PI;
+ // Shoulders, arms and hands.
+ add(new THREE.SphereGeometry(.22,24,20),clothMat,[-.43,.72,0],[1.05,.75,.9]);
+ add(new THREE.SphereGeometry(.22,24,20),clothMat,[.43,.72,0],[1.05,.75,.9]);
+ for(const side of [-1,1]){
+   add(new THREE.CapsuleGeometry(.105,.72,8,16),clothMat,[side*.59,.18,0],[1,1,1],[0,0,side*-.09]);
+   add(new THREE.SphereGeometry(.115,20,16),skinMat,[side*.65,-.34,0],[.82,1.15,.75]);
+   add(new THREE.CapsuleGeometry(.135,.88,8,18),darkMat,[side*.2,-1.12,0],[1,1,1]);
+   add(new THREE.SphereGeometry(.16,20,16),darkMat,[side*.2,-1.62,.08],[1,.48,1.45]);
+ }
+ // A subtle plinth shadow and neck detail.
+ const collar=add(new THREE.TorusGeometry(.17,.035,12,32),clothMat,[0,.88,0]);collar.rotation.x=Math.PI/2;
+ fitResize();
+ const ro=new ResizeObserver(fitResize);ro.observe(mount);
+ function draw(){requestAnimationFrame(draw);if(fittingModel)fittingModel.rotation.y+=(fitTurn-fittingModel.rotation.y)*.08;fittingRenderer.render(fittingScene,fittingCamera)}
+ draw();
+}
+function fitResize(){if(!fittingRenderer)return;const el=$('avatar3d');const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);fittingCamera.aspect=w/h;fittingCamera.updateProjectionMatrix();fittingRenderer.setSize(w,h,false)}
+function updateFittingAvatar(){
+ if(!fittingModel)return;
+ fittingModel.scale.setScalar(chosenAvatar==='kids'?.78:chosenAvatar==='men'?1.05:1);
+ fittingShirt.color.set(chosenColor);
+ fittingModel.rotation.y=0;fitTurn=0;
+}
+const originalRenderSelected=renderSelected;
+renderSelected=function(){originalRenderSelected();if(fittingShirt)fittingShirt.color.set(chosenColor)};
+const originalAvatarSetup=document.querySelectorAll('[data-avatar]');
+document.querySelectorAll('[data-avatar]').forEach(b=>b.addEventListener('click',()=>updateFittingAvatar()));
+$('rotateAvatar')?.addEventListener('click',()=>{fitTurn+=Math.PI;});
+try{buildFittingMannequin();updateFittingAvatar()}catch(err){console.warn('3D fitting mannequin unavailable',err);const m=$('avatar3d');if(m)m.innerHTML='<p class="fit-note">3D preview is unavailable in this browser. Please enable WebGL.</p>'}
