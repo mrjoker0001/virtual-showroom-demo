@@ -475,7 +475,7 @@ if($('avatarChoices')){document.querySelectorAll('[data-avatar]').forEach(b=>b.a
 
 
 // Phase 2: real Three.js mannequin scene (geometry-based 3D prototype).
-let fittingScene,fittingCamera,fittingRenderer,fittingModel,fittingShirt,fitSkin,fittingFaceMesh,fitScale=1,fitTurn=0;
+let fittingScene,fittingCamera,fittingRenderer,fittingModel,fittingShirt,fitSkin,fittingFaceMesh,fittingGarmentGroup,fitScale=1,fitTurn=0;
 function buildFittingMannequin(){
  const mount=$('avatar3d'); if(!mount||!THREE.WebGLRenderer)return;
  fittingScene=new THREE.Scene();
@@ -494,7 +494,7 @@ function buildFittingMannequin(){
  const rim=new THREE.DirectionalLight(0xc4d0a3,2.1);rim.position.set(4,3,-3);fittingScene.add(rim);
  const floor=new THREE.Mesh(new THREE.CircleGeometry(1.55,64),new THREE.MeshStandardMaterial({color:0x9d9a7c,roughness:.75,transparent:true,opacity:.18}));
  floor.rotation.x=-Math.PI/2;floor.position.y=-1.68;fittingScene.add(floor);
- fittingModel=new THREE.Group();fittingScene.add(fittingModel);
+ fittingModel=new THREE.Group();fittingScene.add(fittingModel);fittingGarmentGroup=new THREE.Group();fittingModel.add(fittingGarmentGroup);
  const skinMat=new THREE.MeshStandardMaterial({color:0xc99d7e,roughness:.78});
  fitSkin=skinMat;
  const clothMat=new THREE.MeshStandardMaterial({color:0xd7d0c2,roughness:.88});
@@ -529,14 +529,54 @@ function buildFittingMannequin(){
  draw();
 }
 function fitResize(){if(!fittingRenderer)return;const el=$('avatar3d');const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);fittingCamera.aspect=w/h;fittingCamera.updateProjectionMatrix();fittingRenderer.setSize(w,h,false)}
+function renderFittingGarment(){
+ if(!fittingGarmentGroup||!fittingModel)return;
+ while(fittingGarmentGroup.children.length){
+  const child=fittingGarmentGroup.children.pop();
+  child.traverse?.(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Array.isArray(o.material))o.material.dispose()});
+ }
+ const item=fashionItems[chosenGarment]||fashionItems[0];
+ const fabric=new THREE.MeshStandardMaterial({color:chosenColor,roughness:.86,side:THREE.DoubleSide});
+ const trim=new THREE.MeshStandardMaterial({color:0xe8ddca,roughness:.72});
+ const add=(geometry,material,position,scale,rotation)=>{
+  const mesh=new THREE.Mesh(geometry,material);mesh.position.set(...position);
+  if(scale)mesh.scale.set(...scale);if(rotation)mesh.rotation.set(...rotation);
+  mesh.castShadow=true;mesh.receiveShadow=true;fittingGarmentGroup.add(mesh);return mesh;
+ };
+ // A visible garment silhouette is layered over the base mannequin for each selected category.
+ if(item.category==='dresses'){
+  add(new THREE.CylinderGeometry(.245,.49,.98,48,1,true),fabric,[0,-.68,.015],[1,1,.72]);
+  add(new THREE.TorusGeometry(.255,.018,8,48),trim,[0,-.22,.015]);
+ }else if(item.category==='bottoms'){
+  for(const side of [-1,1]){
+   add(new THREE.CapsuleGeometry(.145,.86,8,18),fabric,[side*.2,-1.12,.105],[1.08,1,.82]);
+   add(new THREE.BoxGeometry(.29,.07,.035),trim,[side*.2,-.62,.205]);
+  }
+ }else{
+  const shirtShape=new THREE.Shape();
+  shirtShape.moveTo(-.43,.76);shirtShape.lineTo(-.22,.88);shirtShape.lineTo(0,.79);
+  shirtShape.lineTo(.22,.88);shirtShape.lineTo(.43,.76);shirtShape.lineTo(.32,.18);
+  shirtShape.lineTo(.25,-.28);shirtShape.lineTo(-.25,-.28);shirtShape.lineTo(-.32,.18);shirtShape.closePath();
+  add(new THREE.ShapeGeometry(shirtShape,24),fabric,[0,0,.245]);
+  if(item.category==='outerwear'){
+   const lapel=new THREE.Shape();lapel.moveTo(0,.76);lapel.lineTo(.18,.68);lapel.lineTo(.08,.3);lapel.lineTo(.015,.43);lapel.closePath();
+   add(new THREE.ShapeGeometry(lapel,16),trim,[-.12,0,.258]);
+   add(new THREE.ShapeGeometry(lapel,16),trim,[.12,0,.258],[ -1,1,1]);
+   for(let y of [.45,.22,-.01])add(new THREE.SphereGeometry(.025,12,10),trim,[.035,y,.27]);
+  }else{
+   for(let y of [.42,.18,-.06])add(new THREE.SphereGeometry(.018,12,10),trim,[.025,y,.265]);
+  }
+ }
+}
 function updateFittingAvatar(){
  if(!fittingModel)return;
  fittingModel.scale.setScalar(chosenAvatar==='kids'?.78:chosenAvatar==='men'?1.05:1);
  fittingShirt.color.set(chosenColor);
  fittingModel.rotation.y=0;fitTurn=0;
+ renderFittingGarment();
 }
 const originalRenderSelected=renderSelected;
-renderSelected=function(){originalRenderSelected();if(fittingShirt)fittingShirt.color.set(chosenColor)};
+renderSelected=function(){originalRenderSelected();if(fittingShirt)fittingShirt.color.set(chosenColor);renderFittingGarment()};
 const originalAvatarSetup=document.querySelectorAll('[data-avatar]');
 document.querySelectorAll('[data-avatar]').forEach(b=>b.addEventListener('click',()=>updateFittingAvatar()));
 const viewAngles={front:0,side:Math.PI/2,back:Math.PI};
