@@ -83,6 +83,26 @@ function garmentShape(material,kind=0,withHanger=true){
  for(const side of [-1,1]){
   addFold([[side*.105,.34,.071],[side*.13,.08,.075],[side*.115,-.2,.075],[side*.14,-.48,.07]],.2);
  }
+ // Fine side seams and tension folds add depth to the hanging silhouette.
+ for(const side of [-1,1]){
+  addFold([[side*.34,.66,.052],[side*.29,.28,.061],[side*.245,-.22,.06],[side*.22,-.69,.052]],.3);
+  if(kind!==1){
+   addFold([[side*.29,.22,.067],[side*.19,.08,.078],[side*.12,-.04,.078]],.22);
+   addFold([[side*.12,-.12,.077],[side*.2,-.25,.075],[side*.24,-.43,.067]],.18);
+  }
+ }
+ if(kind===1){
+  // Long, softly curved pleats give the evening skirt a more fluid drape.
+  for(const x of [-.16,-.08,0,.08,.16]){
+   const spread=x*.34;
+   addFold([[x*.72,.16,.074],[x*.82,-.12,.078],[x+spread,-.43,.076],[x+spread*1.25,-.69,.069]],x===0?.34:.24);
+  }
+  addFold([[-.2,.18,.071],[-.1,.12,.079],[0,.1,.081],[.1,.12,.079],[.2,.18,.071]],.3);
+ }else{
+  // Gentle diagonal folds gather near the waist and lower side panels.
+  addFold([[-.29,.3,.068],[-.2,.18,.076],[-.08,.1,.08]],.2);
+  addFold([[.29,.3,.068],[.2,.18,.076],[.08,.1,.08]],.2);
+ }
  if(kind===0){
   const beltMat=mat(0x8c755b,.78);
   const belt=new THREE.Mesh(new THREE.BoxGeometry(.47,.045,.018),beltMat);belt.position.set(0,-.08,.078);g.add(belt);
