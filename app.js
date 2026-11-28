@@ -60,3 +60,25 @@ function highlightProduct(){items.forEach((item,i)=>{item.scale.setScalar(i===ac
 function resize(){if(!renderer||!host.clientWidth)return;camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)}
 function animate(){requestAnimationFrame(animate);scene.rotation.y+=(targetRotation-scene.rotation.y)*.035;items.forEach((item,i)=>{item.position.y=.2+Math.sin(Date.now()*.0008+i)*.025});renderer.render(scene,camera)}
 try{init()}catch(error){console.error('3D showroom could not start:',error);host.innerHTML='<div style="padding:2rem;color:#e9e5d9">The 3D preview needs WebGL and an internet connection. Please try a modern browser.</div>'}
+
+
+// Fashion studio prototype interactions. Face photo stays local to this browser preview.
+const fashionItems=[
+ {name:'Sculpted Everyday Shirt',category:'tops',price:'PKR 4,500',icon:'✧'},
+ {name:'Relaxed Tailored Trousers',category:'bottoms',price:'PKR 6,200',icon:'▥'},
+ {name:'Modern Occasion Dress',category:'dresses',price:'PKR 8,900',icon:'◇'},
+ {name:'Soft Structure Jacket',category:'outerwear',price:'PKR 11,500',icon:'⌑'},
+ {name:'Essential Cotton Tee',category:'tops',price:'PKR 2,400',icon:'✦'},
+ {name:'Wide-Leg Denim',category:'bottoms',price:'PKR 5,800',icon:'▤'}
+];
+let chosenGarment=0,chosenCategory='all',chosenAvatar='women',chosenColor='#d7d0c2',chosenSize='M';
+function renderGarments(){const term=($('fashionSearch')?.value||'').toLowerCase();const list=$('garmentList');if(!list)return;list.innerHTML='';fashionItems.forEach((item,i)=>{if((chosenCategory==='all'||item.category===chosenCategory)&&item.name.toLowerCase().includes(term)){const b=document.createElement('button');b.className='garment-card'+(i===chosenGarment?' active':'');b.innerHTML='<div class="garment-thumb">'+item.icon+'</div><strong>'+item.name+'</strong><small>'+item.price+'</small>';b.addEventListener('click',()=>{chosenGarment=i;renderGarments();renderSelected()});list.appendChild(b)}});if(!list.children.length)list.innerHTML='<p class="fit-note">No matching garments. Try another search.</p>'}
+function renderSelected(){const p=fashionItems[chosenGarment];if(!$('selectedName'))return;$('selectedName').textContent=p.name;$('studioPrice').textContent=p.price;$('avatarShirt').style.background='linear-gradient(100deg,'+chosenColor+','+chosenColor+'cc 48%,'+chosenColor+'99)';$('studioEnquire').onclick=()=>{const msg='Hello, I am interested in '+p.name+'. Avatar: '+chosenAvatar+'. Color: '+chosenColor+'. Size: '+chosenSize+'. Please share details.';window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank','noopener')};}
+if($('avatarChoices')){document.querySelectorAll('[data-avatar]').forEach(b=>b.addEventListener('click',()=>{chosenAvatar=b.dataset.avatar;document.querySelectorAll('[data-avatar]').forEach(x=>x.classList.toggle('active',x===b));$('avatarCaption').textContent=chosenAvatar.toUpperCase()+"'S AVATAR · FRONT VIEW";$('avatarFigure').style.transform=chosenAvatar==='men'?'scaleX(1.05)':chosenAvatar==='kids'?'scale(.78)':'scale(1)';if($('avatarFigure').classList.contains('turn'))$('avatarFigure').classList.remove('turn')}));
+ document.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('click',()=>{chosenCategory=b.dataset.category;document.querySelectorAll('[data-category]').forEach(x=>x.classList.toggle('active',x===b));renderGarments()}));
+ $('fashionSearch').addEventListener('input',renderGarments);
+ document.querySelectorAll('[data-color]').forEach(b=>b.addEventListener('click',()=>{chosenColor=b.dataset.color;document.querySelectorAll('[data-color]').forEach(x=>x.classList.toggle('active',x===b));renderSelected()}));
+ document.querySelectorAll('.size').forEach(b=>b.addEventListener('click',()=>{chosenSize=b.textContent;document.querySelectorAll('.size').forEach(x=>x.classList.toggle('active',x===b));}));
+ $('rotateAvatar').addEventListener('click',()=>$('avatarFigure').classList.toggle('turn'));
+ $('faceUpload').addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/'))return alert('Please choose an image file.');if(file.size>8*1024*1024)return alert('Please choose a photo under 8 MB.');const reader=new FileReader();reader.onload=()=>{$('facePreview').src=reader.result;$('facePreview').hidden=false;$('faceInitial').hidden=true};reader.readAsDataURL(file)});
+ renderGarments();renderSelected();}
