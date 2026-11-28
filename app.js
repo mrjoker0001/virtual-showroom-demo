@@ -88,7 +88,7 @@ if($('avatarChoices')){document.querySelectorAll('[data-avatar]').forEach(b=>b.a
 
 
 // Phase 2: real Three.js mannequin scene (geometry-based 3D prototype).
-let fittingScene,fittingCamera,fittingRenderer,fittingModel,fittingShirt,fitSkin,fitScale=1,fitTurn=0;
+let fittingScene,fittingCamera,fittingRenderer,fittingModel,fittingShirt,fitSkin,fittingFaceMesh,fitScale=1,fitTurn=0;
 function buildFittingMannequin(){
  const mount=$('avatar3d'); if(!mount||!THREE.WebGLRenderer)return;
  fittingScene=new THREE.Scene();
@@ -115,6 +115,9 @@ function buildFittingMannequin(){
  const add=(geo,mat,pos,scale,rot)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);if(scale)m.scale.set(...scale);if(rot)m.rotation.set(...rot);m.castShadow=true;fittingModel.add(m);return m};
  // Head, neck and softly shaped torso.
  add(new THREE.SphereGeometry(.34,40,32),skinMat,[0,1.35,0],[.82,1.12,.82]);
+ const faceMat=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide});
+ fittingFaceMesh=new THREE.Mesh(new THREE.PlaneGeometry(.39,.49),faceMat);
+ fittingFaceMesh.position.set(0,1.36,.276); fittingModel.add(fittingFaceMesh); fittingFaceMesh.visible=false;
  add(new THREE.CylinderGeometry(.13,.15,.28,24),skinMat,[0,.99,0]);
  const torsoProfile=[new THREE.Vector2(.18,0),new THREE.Vector2(.31,.12),new THREE.Vector2(.39,.48),new THREE.Vector2(.48,.88),new THREE.Vector2(.43,1.05),new THREE.Vector2(.2,1.12)];
  const torsoGeo=new THREE.LatheGeometry(torsoProfile,40);
@@ -131,7 +134,7 @@ function buildFittingMannequin(){
  // A subtle plinth shadow and neck detail.
  const collar=add(new THREE.TorusGeometry(.17,.035,12,32),clothMat,[0,.88,0]);collar.rotation.x=Math.PI/2;
  fitResize();
- const ro=new ResizeObserver(fitResize);ro.observe(mount);
+ if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(fitResize);ro.observe(mount)}else{window.addEventListener('resize',fitResize)}
  function draw(){requestAnimationFrame(draw);if(fittingModel)fittingModel.rotation.y+=(fitTurn-fittingModel.rotation.y)*.08;fittingRenderer.render(fittingScene,fittingCamera)}
  draw();
 }
@@ -146,5 +149,38 @@ const originalRenderSelected=renderSelected;
 renderSelected=function(){originalRenderSelected();if(fittingShirt)fittingShirt.color.set(chosenColor)};
 const originalAvatarSetup=document.querySelectorAll('[data-avatar]');
 document.querySelectorAll('[data-avatar]').forEach(b=>b.addEventListener('click',()=>updateFittingAvatar()));
-$('rotateAvatar')?.addEventListener('click',()=>{fitTurn+=Math.PI;});
+const viewAngles={front:0,side:Math.PI/2,back:Math.PI};
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{
+ fitTurn=viewAngles[b.dataset.view]??0;
+ document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));
+ $('avatarCaption').textContent=chosenAvatar.toUpperCase()+"'S AVATAR · "+b.dataset.view.toUpperCase()+" VIEW";
+}));
+$('faceUpload')?.addEventListener('change',e=>{
+ const file=e.target.files?.[0]; if(!file||!file.type.startsWith('image/'))return;
+ if(file.size>8*1024*1024){alert('Please choose a photo under 8 MB.');e.target.value='';return}
+ const image=new Image();
+ image.onload=()=>{
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;
+  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,512,512);
+  ctx.save();ctx.beginPath();ctx.ellipse(256,256,218,250,0,0,Math.PI*2);ctx.clip();
+  const scale=Math.max(440/image.width,500/image.height),w=image.width*scale,h=image.height*scale;
+  ctx.drawImage(image,(512-w)/2,(512-h)/2,w,h);ctx.restore();
+  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+  if(fittingFaceMesh.material.map)fittingFaceMesh.material.map.dispose();
+  fittingFaceMesh.material.map=texture;fittingFaceMesh.material.needsUpdate=true;fittingFaceMesh.visible=true;
+  $('removeFace').hidden=false;
+  $('avatarCaption').textContent=chosenAvatar.toUpperCase()+"'S AVATAR · PHOTO PREVIEW";
+  URL.revokeObjectURL(image.src);
+ };
+ image.onerror=()=>alert('Could not read this photo. Please try another image.');
+ image.src=URL.createObjectURL(file);
+});
+$('removeFace')?.addEventListener('click',()=>{
+ if(fittingFaceMesh){if(fittingFaceMesh.material.map)fittingFaceMesh.material.map.dispose();fittingFaceMesh.material.map=null;fittingFaceMesh.material.needsUpdate=true;fittingFaceMesh.visible=false}
+ $('faceUpload').value='';$('removeFace').hidden=true;$('facePreview').hidden=true;$('faceInitial').hidden=false;
+});
+const avatarMount=$('avatar3d');let avatarDrag=false,avatarLastX=0;
+avatarMount?.addEventListener('pointerdown',e=>{avatarDrag=true;avatarLastX=e.clientX;avatarMount.setPointerCapture?.(e.pointerId)});
+avatarMount?.addEventListener('pointermove',e=>{if(!avatarDrag)return;fitTurn+=(e.clientX-avatarLastX)*.012;avatarLastX=e.clientX});
+['pointerup','pointercancel','lostpointercapture'].forEach(type=>avatarMount?.addEventListener(type,()=>{avatarDrag=false}));
 try{buildFittingMannequin();updateFittingAvatar()}catch(err){console.warn('3D fitting mannequin unavailable',err);const m=$('avatar3d');if(m)m.innerHTML='<p class="fit-note">3D preview is unavailable in this browser. Please enable WebGL.</p>'}
