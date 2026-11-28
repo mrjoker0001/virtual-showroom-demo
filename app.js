@@ -47,10 +47,17 @@ function wovenBumpTexture(seed){
  const texture=new THREE.CanvasTexture(canvas);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
  texture.repeat.set(1.35,1.35);texture.anisotropy=4;return texture;
 }
-const garmentColors=products.map((p,i)=>new THREE.MeshStandardMaterial({
- color:p.color,map:wovenFabricTexture(i+1),bumpMap:wovenBumpTexture(i+1),bumpScale:.012,
- roughness:.92,side:THREE.DoubleSide
-}));
+const garmentColors=products.map((p,i)=>{
+ const weave=wovenFabricTexture(i+1),relief=wovenBumpTexture(i+1);
+ // A slightly finer weave reads as textile at close inspection without looking grainy.
+ weave.repeat.set(1.9,1.9);relief.repeat.set(1.9,1.9);
+ return new THREE.MeshPhysicalMaterial({
+  color:p.color,map:weave,bumpMap:relief,bumpScale:.01,
+  roughness:.94,metalness:0,clearcoat:.025,clearcoatRoughness:.96,
+  sheen:.16,sheenRoughness:.94,sheenColor:new THREE.Color(p.color),
+  side:THREE.DoubleSide
+ });
+});
 function marbleFloorTexture(){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;
  const ctx=canvas.getContext('2d');
