@@ -856,9 +856,11 @@ function buildFittingMannequin(){
  fittingFaceMesh=new THREE.Mesh(faceGeo,faceMat);
  fittingFaceMesh.position.set(0,1.35,0); fittingModel.add(fittingFaceMesh); fittingFaceMesh.visible=false;
  add(new THREE.CylinderGeometry(.13,.15,.28,24),skinMat,[0,.99,0]);
- const torsoProfile=[new THREE.Vector2(.18,0),new THREE.Vector2(.31,.12),new THREE.Vector2(.39,.48),new THREE.Vector2(.48,.88),new THREE.Vector2(.43,1.05),new THREE.Vector2(.2,1.12)];
- const torsoGeo=new THREE.LatheGeometry(torsoProfile,40);
- const torso=add(torsoGeo,clothMat,[0,-.12,0]);torso.rotation.z=Math.PI;
+ const torsoProfile=[new THREE.Vector2(.19,0),new THREE.Vector2(.29,.10),new THREE.Vector2(.34,.34),new THREE.Vector2(.39,.58),new THREE.Vector2(.47,.82),new THREE.Vector2(.43,.98),new THREE.Vector2(.24,1.08)];
+ const torsoGeo=new THREE.LatheGeometry(torsoProfile,48);
+ // Keep the lathed body upright: the shoulder line now meets the neck and arm joints,
+ // while the narrower lower profile falls naturally toward the waist.
+ add(torsoGeo,clothMat,[0,-.12,0]);
  // Shoulders, arms and hands.
  add(new THREE.SphereGeometry(.22,24,20),clothMat,[-.43,.72,0],[1.05,.75,.9]);
  add(new THREE.SphereGeometry(.22,24,20),clothMat,[.43,.72,0],[1.05,.75,.9]);
