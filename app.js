@@ -229,7 +229,16 @@ function buildBoutique(){
  camera=new THREE.PerspectiveCamera(48,1,.1,80);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight(0xfff5e6,0x8b7963,2.5));
- const ceilingLight=new THREE.DirectionalLight(0xffedcf,4.2);ceilingLight.position.set(-3,8,5);ceilingLight.castShadow=true;ceilingLight.shadow.mapSize.set(1024,1024);scene.add(ceilingLight);
+ const ceilingLight=new THREE.DirectionalLight(0xffedcf,4.2);
+ ceilingLight.position.set(-3,8,5);ceilingLight.castShadow=true;
+ ceilingLight.shadow.mapSize.set(1536,1536);
+ ceilingLight.shadow.camera.left=-9;ceilingLight.shadow.camera.right=9;
+ ceilingLight.shadow.camera.top=8;ceilingLight.shadow.camera.bottom=-8;
+ ceilingLight.shadow.camera.near=.5;ceilingLight.shadow.camera.far=26;
+ ceilingLight.shadow.camera.updateProjectionMatrix();
+ ceilingLight.shadow.bias=-.00022;ceilingLight.shadow.normalBias=.028;
+ ceilingLight.shadow.radius=4;
+ scene.add(ceilingLight);
  // Focused warm-white fashion spots: soft pools of light on rails and hero display.
  const lightingPoints=[[-4.65,-1.35,-.2],[0,-1.9,.25],[4.65,-1.35,-.2],[-4.65,3.7,.2],[4.65,3.7,.2]];
  for(const [x,z,tx] of lightingPoints){
