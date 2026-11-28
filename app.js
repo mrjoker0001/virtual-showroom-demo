@@ -488,6 +488,7 @@ function buildFittingMannequin(){
  fittingRenderer.toneMapping=THREE.ACESFilmicToneMapping;
  fittingRenderer.toneMappingExposure=1.2;
  mount.appendChild(fittingRenderer.domElement);
+ mount.closest('.avatar-stage')?.classList.add('has-live-avatar');
  fittingScene.add(new THREE.HemisphereLight(0xf4ead7,0x41483d,2.1));
  const key=new THREE.DirectionalLight(0xffe6ca,3.3);key.position.set(-3,5,5);fittingScene.add(key);
  const rim=new THREE.DirectionalLight(0xc4d0a3,2.1);rim.position.set(4,3,-3);fittingScene.add(rim);
