@@ -89,10 +89,35 @@ function garmentShape(material,kind=0,withHanger=true){
   const buckle=new THREE.Mesh(new THREE.BoxGeometry(.075,.06,.018),buttonMat);buckle.position.set(0,-.08,.091);g.add(buckle);
  }
  const sleeveGeo=new THREE.CapsuleGeometry(.085,.43,5,10),cuffMat=mat(0xd7c9b2,.86);
- for(const s of [-1,1]){
-  const sleeve=new THREE.Mesh(sleeveGeo,material);sleeve.position.set(s*.38,.28,0);sleeve.rotation.z=s*-.22;g.add(sleeve);
-  const cuff=new THREE.Mesh(new THREE.CapsuleGeometry(.087,.075,4,10),cuffMat);cuff.position.set(s*.455,.075,.006);cuff.rotation.z=s*-.22;g.add(cuff);
-  const cuffStitch=new THREE.Mesh(new THREE.TorusGeometry(.083,.004,5,20),detailMat);cuffStitch.position.set(s*.455,.075,.01);cuffStitch.rotation.set(Math.PI/2,0,s*-.22);cuffStitch.scale.set(1,.55,1);g.add(cuffStitch);
+ if(kind===1){
+  // The evening dress uses delicate shoulder straps rather than coat-like sleeves.
+  for(const side of [-1,1]){
+   const strap=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.22,10),material);
+   strap.position.set(side*.205,.66,.018);strap.rotation.z=side*-.12;g.add(strap);
+  }
+ }else{
+  for(const side of [-1,1]){
+   const sleeve=new THREE.Mesh(sleeveGeo,material);sleeve.position.set(side*.38,.28,0);sleeve.rotation.z=side*-.22;g.add(sleeve);
+   const cuff=new THREE.Mesh(new THREE.CapsuleGeometry(.087,.075,4,10),cuffMat);cuff.position.set(side*.455,.075,.006);cuff.rotation.z=side*-.22;g.add(cuff);
+   const cuffStitch=new THREE.Mesh(new THREE.TorusGeometry(.083,.004,5,20),detailMat);cuffStitch.position.set(side*.455,.075,.01);cuffStitch.rotation.set(Math.PI/2,0,side*-.22);cuffStitch.scale.set(1,.55,1);g.add(cuffStitch);
+  }
+ }
+ // Tailored pockets make coats, suits and the junior jacket read as separate retail pieces.
+ if(kind===0||kind===2||kind===3){
+  const pocketMat=mat(kind===2?0x29343a:kind===3?0x85866f:0x77715f,.88);
+  for(const side of [-1,1]){
+   const px=side*.17,py=kind===0?-.25:kind===2?-.27:-.24;
+   const pocket=new THREE.Mesh(new THREE.BoxGeometry(.145,.19,.018),pocketMat);
+   pocket.position.set(px,py,.078);g.add(pocket);
+   const flap=new THREE.Mesh(new THREE.BoxGeometry(.16,.052,.024),detailMat);
+   flap.position.set(px,py+.105,.086);g.add(flap);
+   const pocketStitch=new THREE.Mesh(new THREE.BoxGeometry(.132,.004,.004),seamMat);
+   pocketStitch.position.set(px,py-.078,.091);g.add(pocketStitch);
+  }
+  if(kind===2){
+   const breast=new THREE.Mesh(new THREE.BoxGeometry(.12,.018,.018),detailMat);
+   breast.position.set(.19,.39,.078);breast.rotation.z=-.12;g.add(breast);
+  }
  }
  if(withHanger){
   // Sculpted walnut hanger with a continuous shoulder profile and polished brass hook.
