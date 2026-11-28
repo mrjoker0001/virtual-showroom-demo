@@ -21,7 +21,14 @@ const host=$('scene');
 let scene,camera,renderer,raycaster,mouse,boutiqueMannequin,realMannequin=null,theta=0,phi=1.24,radius=7.8,dragging=false,draggingMannequin=false,downX=0,downY=0,lastX=0,lastY=0,mannequinCloth,railItems=[];
 let walkMode=false,walkYaw=0,walkPitch=0,walkPosition=new THREE.Vector3(0,1.65,5.1),walkKeys={};
 const gltfLoader=new GLTFLoader();
-const garmentColors=products.map(p=>new THREE.MeshStandardMaterial({color:p.color,roughness:.82,side:THREE.DoubleSide}));
+function wovenFabricTexture(seed){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#f0eee8';ctx.fillRect(0,0,256,256);
+ for(let i=0;i<256;i+=3){ctx.strokeStyle=i%2?'rgba(92,79,62,.075)':'rgba(255,255,255,.42)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,256);ctx.stroke();ctx.strokeStyle='rgba(105,91,72,.055)';ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(256,i);ctx.stroke()}
+ for(let i=0;i<520;i++){const x=(i*73+seed*41)%256,y=(i*137+seed*19)%256;ctx.fillStyle=i%3?'rgba(255,255,255,.22)':'rgba(91,79,64,.08)';ctx.fillRect(x,y,1,1)}
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(1.35,1.35);texture.anisotropy=4;return texture;
+}
+const garmentColors=products.map((p,i)=>new THREE.MeshStandardMaterial({color:p.color,map:wovenFabricTexture(i+1),roughness:.9,side:THREE.DoubleSide}));
 function mat(color,roughness=.75,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
 function addBox(parent,w,h,d,material,pos){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 function garmentShape(material,kind=0){
