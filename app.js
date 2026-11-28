@@ -226,6 +226,11 @@ function animate(){requestAnimationFrame(animate);tickWalk();updateCamera();cons
 $('prev').addEventListener('click',()=>{active=(active+products.length-1)%products.length;renderProduct();highlightRail()});
 $('next').addEventListener('click',()=>{active=(active+1)%products.length;renderProduct();highlightRail()});
 renderProduct();
+const zoomTools=document.createElement('div');zoomTools.className='inspection-zoom';zoomTools.innerHTML='<span>DETAIL VIEW</span><div><button type="button" id="inspectionZoomOut" aria-label="Zoom out">−</button><button type="button" id="inspectionZoomReset" aria-label="Reset zoom">100%</button><button type="button" id="inspectionZoomIn" aria-label="Zoom in">+</button></div>';
+$('prev').parentElement.parentElement.insertBefore(zoomTools,$('prev').parentElement);
+$('inspectionZoomIn').addEventListener('click',()=>{radius=THREE.MathUtils.clamp(radius-.65,4.1,12.5);updateCamera()});
+$('inspectionZoomOut').addEventListener('click',()=>{radius=THREE.MathUtils.clamp(radius+.65,4.1,12.5);updateCamera()});
+$('inspectionZoomReset').addEventListener('click',()=>{radius=7.8;updateCamera()});
 const inspectButton=document.createElement('button');inspectButton.type='button';inspectButton.id='inspect360';inspectButton.className='outline-btn';inspectButton.textContent='360° VIEW';inspectButton.setAttribute('aria-pressed','false');inspectButton.title='Rotate the selected outfit on the center mannequin';
 $('prev').parentElement.insertBefore(inspectButton,$('enquire'));
 inspectButton.addEventListener('click',()=>{productSpin=!productSpin;inspectButton.classList.toggle('active',productSpin);inspectButton.textContent=productSpin?'PAUSE 360°':'360° VIEW';inspectButton.setAttribute('aria-pressed',String(productSpin))});
