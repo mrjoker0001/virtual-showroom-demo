@@ -823,6 +823,7 @@ if($('avatarChoices')){document.querySelectorAll('[data-avatar]').forEach(b=>b.a
 
 // Phase 2: real Three.js mannequin scene (geometry-based 3D prototype).
 let fittingScene,fittingCamera,fittingRenderer,fittingModel,fittingShirt,fitSkin,fittingFaceMesh,fittingGarmentGroup,fitScale=1,fitTurn=0;
+let fittingFabricMaps=null;
 function buildFittingMannequin(){
  const mount=$('avatar3d'); if(!mount||!THREE.WebGLRenderer)return;
  fittingScene=new THREE.Scene();
@@ -889,7 +890,21 @@ function renderFittingGarment(){
   child.traverse?.(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Array.isArray(o.material))o.material.dispose()});
  }
  const item=fashionItems[chosenGarment]||fashionItems[0];
- const fabric=new THREE.MeshStandardMaterial({color:chosenColor,roughness:.82,metalness:.015,side:THREE.DoubleSide});
+ if(!fittingFabricMaps){
+  // Reuse one subtle woven texture pair across outfit changes; materials can be
+  // disposed on re-render without repeatedly allocating canvas textures.
+  fittingFabricMaps={color:wovenFabricTexture(23),bump:wovenBumpTexture(23)};
+  fittingFabricMaps.color.repeat.set(2.1,2.1);
+  fittingFabricMaps.bump.repeat.set(2.1,2.1);
+  fittingFabricMaps.color.anisotropy=8;
+  fittingFabricMaps.bump.anisotropy=8;
+ }
+ const fabric=new THREE.MeshPhysicalMaterial({
+  color:chosenColor,map:fittingFabricMaps.color,bumpMap:fittingFabricMaps.bump,bumpScale:.009,
+  roughness:.9,metalness:0,clearcoat:.035,clearcoatRoughness:.92,
+  sheen:.12,sheenRoughness:.95,sheenColor:new THREE.Color(chosenColor),
+  side:THREE.DoubleSide
+ });
  const trim=new THREE.MeshStandardMaterial({color:0xe8ddca,roughness:.7});
  const add=(geometry,material,position,scale,rotation)=>{
   const mesh=new THREE.Mesh(geometry,material);mesh.position.set(...position);
