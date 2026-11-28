@@ -87,6 +87,24 @@ function garmentShape(material,kind=0,withHanger=true){
  }
  panelPositions.needsUpdate=true;panelGeometry.computeVertexNormals();
  const mesh=new THREE.Mesh(panelGeometry,material);mesh.position.z=-.035;g.add(mesh);
+ // Reverse-side tailoring: subtle seams remain visible when the visitor walks around the rail.
+ const backThread=new THREE.MeshStandardMaterial({color:0x746653,roughness:1,transparent:true,opacity:.34});
+ const backSeam=(points,radius=.0045)=>{
+  const curve=new THREE.CatmullRomCurve3(points.map(([x,y,z])=>new THREE.Vector3(x,y,z)));
+  const line=new THREE.Mesh(new THREE.TubeGeometry(curve,22,radius,5,false),backThread);
+  line.castShadow=false;g.add(line);
+ };
+ const backZ=-.047;
+ backSeam([[-.29,.61,backZ],[-.16,.55,backZ],[0,.53,backZ],[.16,.55,backZ],[.29,.61,backZ]],.005);
+ backSeam([[0,.51,backZ],[0,.2,backZ],[0,-.18,backZ],[0,-.48,backZ]],.004);
+ for(const side of [-1,1]){
+  backSeam([[side*.31,.58,backZ],[side*.27,.22,backZ],[side*.235,-.22,backZ],[side*.21,-.68,backZ]],.004);
+ }
+ const backHem=kind===1?-.735:kind===2?-.665:-.735;
+ backSeam([[-.22,backHem,backZ],[-.11,backHem-.012,backZ],[0,backHem-.016,backZ],[.11,backHem-.012,backZ],[.22,backHem,backZ]],.005);
+ if(kind===0||kind===2){
+  backSeam([[-.22,-.09,backZ],[-.1,-.105,backZ],[0,-.11,backZ],[.1,-.105,backZ],[.22,-.09,backZ]],.004);
+ }
  // Tailored details: folded collar, front placket, fine buttons and stitched seams.
  const detailMat=mat(0xe6d7bd,.7),buttonMat=mat(0xd5c4a2,.32,.25);
  const collarShape=new THREE.Shape();collarShape.moveTo(-.16,.66);collarShape.lineTo(0,.51);collarShape.lineTo(.16,.66);collarShape.lineTo(.09,.79);collarShape.lineTo(0,.73);collarShape.lineTo(-.09,.79);collarShape.closePath();
