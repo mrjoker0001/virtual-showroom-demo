@@ -300,11 +300,27 @@ function garmentShape(material,kind=0,withHanger=true){
   }
  }else{
   for(const side of [-1,1]){
-   // Tapered sleeve volume follows the natural fall from shoulder to wrist.
-   const sleeveGeo=new THREE.CylinderGeometry(.105,.073,.57,20,10,false);
-   const sleevePos=new THREE.Vector3(side*.405,.285,.055);
-   const sleeve=new THREE.Mesh(sleeveGeo,material);
-   sleeve.position.copy(sleevePos);sleeve.rotation.z=side*-.22;g.add(sleeve);
+   // A curved, open-ended sleeve shell: softly tapered rings avoid the hard cylinder look.
+   const sleeveRings=12,sleeveSegments=20,sleevePositions=[],sleeveIndices=[];
+   for(let ring=0;ring<=sleeveRings;ring++){
+    const t=ring/sleeveRings;
+    const centerX=side*(.305+.155*t+.012*Math.sin(t*Math.PI));
+    const centerY=.505-.48*t;
+    const radius=.105-.032*t+.004*Math.sin(t*Math.PI);
+    for(let segment=0;segment<=sleeveSegments;segment++){
+     const a=segment/sleeveSegments*Math.PI*2;
+     const softRipple=.0025*Math.sin(a*3+t*5)*Math.sin(t*Math.PI);
+     sleevePositions.push(centerX+Math.cos(a)*(radius+softRipple),centerY+.008*Math.sin(a*2+t*3),.055+Math.sin(a)*(radius*.78+softRipple));
+    }
+   }
+   for(let ring=0;ring<sleeveRings;ring++)for(let segment=0;segment<sleeveSegments;segment++){
+    const a=ring*(sleeveSegments+1)+segment,b=a+1,d=a+sleeveSegments+1,e=d+1;
+    if(side>0)sleeveIndices.push(a,b,d,b,e,d);else sleeveIndices.push(a,d,b,b,d,e);
+   }
+   const sleeveGeo=new THREE.BufferGeometry();
+   sleeveGeo.setAttribute('position',new THREE.Float32BufferAttribute(sleevePositions,3));
+   sleeveGeo.setIndex(sleeveIndices);sleeveGeo.computeVertexNormals();
+   const sleeve=new THREE.Mesh(sleeveGeo,material);sleeve.castShadow=true;sleeve.receiveShadow=true;g.add(sleeve);
    // Rounded shoulder cap overlaps the bodice edge for a continuous tailored silhouette.
    const shoulderCap=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),material);
    shoulderCap.position.set(side*.305,.505,.055);
