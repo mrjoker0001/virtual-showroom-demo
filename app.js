@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const products=[
  {name:'The Form Overcoat',category:'WOMENSWEAR / OUTERWEAR',ref:'AT-001',price:'PKR 24,500',desc:'A tailored longline silhouette in a warm stone finish.',color:0x89836f,swatch:'linear-gradient(120deg,#827c68,#b3a58d 48%,#4c5042)'},
@@ -17,7 +18,8 @@ function renderProduct(){
  if(typeof dressMannequin==='function')dressMannequin(active);
 }
 const host=$('scene');
-let scene,camera,renderer,raycaster,mouse,boutiqueMannequin,theta=0,phi=1.24,radius=10.8,dragging=false,downX=0,downY=0,lastX=0,lastY=0,mannequinCloth,railItems=[];
+let scene,camera,renderer,raycaster,mouse,boutiqueMannequin,theta=0,phi=1.24,radius=7.8,dragging=false,downX=0,downY=0,lastX=0,lastY=0,mannequinCloth,railItems=[];
+const gltfLoader=new GLTFLoader();
 const garmentColors=products.map(p=>new THREE.MeshStandardMaterial({color:p.color,roughness:.82,side:THREE.DoubleSide}));
 function mat(color,roughness=.75,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
 function addBox(parent,w,h,d,material,pos){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
@@ -38,7 +40,7 @@ function garmentShape(material,kind=0){
  g.add(hanger);g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g;
 }
 function makeRail(x,side){
- const dark=mat(0x282b26,.42,.55),gold=mat(0xb39a6b,.32,.72);
+ const dark=mat(0x554332,.42,.4),gold=mat(0xb39a6b,.32,.72);
  const rail=new THREE.Group();rail.position.set(x,0,-.15);scene.add(rail);
  addBox(rail,.12,2.7,.12,dark,[0,1.35,-1.45]);addBox(rail,.12,2.7,.12,dark,[0,1.35,2.1]);
  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,3.7,16),gold);bar.rotation.x=Math.PI/2;bar.position.set(0,2.58,.32);rail.add(bar);
@@ -48,27 +50,27 @@ function makeRail(x,side){
 }
 function buildBoutique(){
  if(!host)return;
- scene=new THREE.Scene();scene.background=new THREE.Color(0x171a16);scene.fog=new THREE.Fog(0x171a16,16,29);
+ scene=new THREE.Scene();scene.background=new THREE.Color(0xd8cbb7);scene.fog=new THREE.Fog(0xd8cbb7,18,34);
  camera=new THREE.PerspectiveCamera(48,1,.1,80);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xe9e1cf,0x292d25,2.1));
- const ceilingLight=new THREE.DirectionalLight(0xffe4bd,3.4);ceilingLight.position.set(-3,8,5);ceilingLight.castShadow=true;ceilingLight.shadow.mapSize.set(1024,1024);scene.add(ceilingLight);
+ scene.add(new THREE.HemisphereLight(0xfff5e6,0x8b7963,2.5));
+ const ceilingLight=new THREE.DirectionalLight(0xffedcf,4.2);ceilingLight.position.set(-3,8,5);ceilingLight.castShadow=true;ceilingLight.shadow.mapSize.set(1024,1024);scene.add(ceilingLight);
  for(const [x,z] of [[-4,-2],[0,-2],[4,-2],[-4,3],[4,3]]){const spot=new THREE.SpotLight(0xffdca8,75,12,.55,.55,1.4);spot.position.set(x,5.5,z);spot.target.position.set(x*.65,0,z*.6);scene.add(spot,spot.target)}
- const floor=addBox(scene,15,.16,13,mat(0x55564c,.32,.18),[0,-.13,-.2]);
- const back=addBox(scene,15,6,.22,mat(0x30362e,.86),[0,2.85,-6.45]);
- const left=addBox(scene,.22,6,13,mat(0x292f29,.82),[-7.45,2.85,-.2]);
+ const floor=addBox(scene,15,.16,13,mat(0xc8b99f,.28,.12),[0,-.13,-.2]);
+ const back=addBox(scene,15,6,.22,mat(0xe7ddce,.82),[0,2.85,-6.45]);
+ const left=addBox(scene,.22,6,13,mat(0xd8c9b4,.82),[-7.45,2.85,-.2]);
  const right=addBox(scene,.22,6,13,mat(0x292f29,.82),[7.45,2.85,-.2]);
- const ceiling=addBox(scene,15,.18,13,mat(0x242820,.9),[0,5.9,-.2]);
+ const ceiling=addBox(scene,15,.18,13,mat(0xf0e8dc,.9),[0,5.9,-.2]);
  // Warm architectural wall panels, mirror panels and ceiling beams.
- const panel=mat(0x42483b,.72),mirror=mat(0x777b70,.18,.72),brass=mat(0xb59a68,.35,.7);
+ const panel=mat(0x8b765b,.72),mirror=mat(0xb5b2a9,.12,.82),brass=mat(0xb59a68,.35,.7);
  for(let x of [-5.8,-3.9,-2,0,2,3.9,5.8]){addBox(scene,.035,4.8,.04,brass,[x,2.8,-6.31])}
  for(let x of [-6.9,6.9]){const m=addBox(scene,.08,3.8,2.1,mirror,[x,2.65,-1.2]);m.material=mirror}
  for(let z of [-4.8,-2.2,.4,3])addBox(scene,14,.08,.1,brass,[0,5.45,z]);
  // Center presentation platform and mannequin.
- const plinth=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.32,.2,64),mat(0x9c9279,.38,.22));plinth.position.set(0,.04,.25);plinth.receiveShadow=true;scene.add(plinth);
+ const plinth=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.32,.2,64),mat(0xe7ddce,.3,.18));plinth.position.set(0,.04,.25);plinth.receiveShadow=true;scene.add(plinth);
  const rim=new THREE.Mesh(new THREE.TorusGeometry(1.18,.018,8,80),brass);rim.rotation.x=Math.PI/2;rim.position.set(0,.15,.25);scene.add(rim);
  const mannequin=new THREE.Group();boutiqueMannequin=mannequin;mannequin.position.set(0,.2,.25);scene.add(mannequin);
- const skin=mat(0xb8a18a,.65),dark=mat(0x242923,.82);
+ const skin=mat(0xc9a98e,.65),dark=mat(0x8a765d,.82);
  const head=new THREE.Mesh(new THREE.SphereGeometry(.31,32,28),skin);head.position.y=2.82;mannequin.add(head);
  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,.3,20),skin);neck.position.y=2.54;mannequin.add(neck);
  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.82,10,24),dark);torso.position.y=1.78;torso.scale.set(1.12,1,.58);mannequin.add(torso);
@@ -79,19 +81,28 @@ function buildBoutique(){
  const positions=[[-4.65,-1.55],[-4.65,-.45],[-4.65,.65],[-4.65,1.75],[4.65,-1.55],[4.65,-.45],[4.65,.65],[4.65,1.75]];
  positions.forEach(([x,z],i)=>{const idx=i%4;const g=garmentShape(garmentColors[idx],idx);g.position.set(x+(x<0?.1:-.1),1.48,z);g.scale.set(.78,.78,.78);g.userData.product=idx;g.traverse(o=>{if(o.isMesh)o.userData.product=idx});scene.add(g);railItems.push(g)});
  // Boutique display tables, folded pieces and a glowing brand wall.
- const tableMat=mat(0x343a31,.48,.25);
+ const tableMat=mat(0x604832,.38,.22);
  for(const x of [-2.65,2.65]){addBox(scene,1.05,.14,1.4,tableMat,[x,.65,-3.55]);for(const dx of [-.42,.42])addBox(scene,.07,.65,.07,brass,[x+dx,.31,-3.55]);}
  const logo=addBox(scene,2.7,.75,.06,panel,[0,4.35,-6.25]);
  const glow=new THREE.PointLight(0xd7bd8a,12,6);glow.position.set(0,4.2,-5.5);scene.add(glow);
  raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
  const canvas=renderer.domElement;
  canvas.addEventListener('pointerdown',e=>{dragging=true;downX=lastX=e.clientX;downY=lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;theta-=dx*.006;phi=THREE.MathUtils.clamp(phi+dy*.004,.48,1.72);lastX=e.clientX;lastY=e.clientY;updateCamera()});
+ canvas.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;theta-=dx*.006;phi=THREE.MathUtils.clamp(phi+dy*.004,.12,3.02);lastX=e.clientX;lastY=e.clientY;updateCamera()});
  const stop=e=>{if(!dragging)return;dragging=false;if(Math.hypot(e.clientX-downX,e.clientY-downY)<7){const r=canvas.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(mouse,camera);const hit=raycaster.intersectObjects(railItems,true).find(h=>h.object.userData.product!==undefined);if(hit){active=hit.object.userData.product;renderProduct();highlightRail()}}};
  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',()=>dragging=false);
- canvas.addEventListener('wheel',e=>{radius=THREE.MathUtils.clamp(radius+e.deltaY*.012,6.2,15);updateCamera();e.preventDefault()},{passive:false});
- $('cameraReset')?.addEventListener('click',()=>{theta=0;phi=1.24;radius=10.8;updateCamera()});
+ canvas.addEventListener('wheel',e=>{radius=THREE.MathUtils.clamp(radius+e.deltaY*.012,3.2,13);updateCamera();e.preventDefault()},{passive:false});
+ $('cameraReset')?.addEventListener('click',()=>{theta=0;phi=1.24;radius=7.8;updateCamera()});
  updateCamera();resize();window.addEventListener('resize',resize);animate();
+
+// Real CC0 fashion assets: load asynchronously; retain procedural fallbacks if unavailable.
+gltfLoader.load('https://files.innerscene.com/library/standing-mannequin-original-retail-fixture-84ea17f0/726be5dfdcddbbd754d4/standing-mannequin-original-retail-fixture.glb',gltf=>{
+ const model=gltf.scene;const bounds=new THREE.Box3().setFromObject(model);const dims=bounds.getSize(new THREE.Vector3());model.scale.setScalar(2/Math.max(dims.y,.01));const scaled=new THREE.Box3().setFromObject(model);model.position.set(0,.16-scaled.min.y,.25);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(model);boutiqueMannequin.visible=false;
+},undefined,err=>console.warn('CC0 mannequin model unavailable; using fallback.',err));
+gltfLoader.load('https://cdn.3dassets.dev/assets/35454/v1/model.glb',gltf=>{
+ const jacket=gltf.scene;jacket.position.set(-4.55,2.58,-1.55);jacket.scale.setScalar(.92);jacket.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.product=0}});jacket.userData.product=0;scene.add(jacket);railItems.push(jacket);
+},undefined,err=>console.warn('CC0 jacket model unavailable; using fallback.',err));
+
 }
 function updateCamera(){if(!camera)return;const target=new THREE.Vector3(0,1.65,-.2);camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target)}
 function resize(){if(!renderer||!host.clientWidth)return;camera.aspect=host.clientWidth/Math.max(1,host.clientHeight);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)}
