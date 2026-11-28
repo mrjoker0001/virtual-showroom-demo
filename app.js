@@ -502,9 +502,11 @@ function buildFittingMannequin(){
  const add=(geo,mat,pos,scale,rot)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);if(scale)m.scale.set(...scale);if(rot)m.rotation.set(...rot);m.castShadow=true;fittingModel.add(m);return m};
  // Head, neck and softly shaped torso.
  add(new THREE.SphereGeometry(.34,40,32),skinMat,[0,1.35,0],[.82,1.12,.82]);
+ // Curved front-hemisphere patch lets the uploaded portrait follow the mannequin head instead of floating as a flat card.
  const faceMat=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide});
- fittingFaceMesh=new THREE.Mesh(new THREE.PlaneGeometry(.39,.49),faceMat);
- fittingFaceMesh.position.set(0,1.36,.276); fittingModel.add(fittingFaceMesh); fittingFaceMesh.visible=false;
+ const faceGeo=new THREE.SphereGeometry(.344,48,32,0,Math.PI,.34,1.35);
+ fittingFaceMesh=new THREE.Mesh(faceGeo,faceMat);
+ fittingFaceMesh.position.set(0,1.35,0); fittingModel.add(fittingFaceMesh); fittingFaceMesh.visible=false;
  add(new THREE.CylinderGeometry(.13,.15,.28,24),skinMat,[0,.99,0]);
  const torsoProfile=[new THREE.Vector2(.18,0),new THREE.Vector2(.31,.12),new THREE.Vector2(.39,.48),new THREE.Vector2(.48,.88),new THREE.Vector2(.43,1.05),new THREE.Vector2(.2,1.12)];
  const torsoGeo=new THREE.LatheGeometry(torsoProfile,40);
@@ -549,8 +551,9 @@ $('faceUpload')?.addEventListener('change',e=>{
  image.onload=()=>{
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;
   const ctx=canvas.getContext('2d');ctx.clearRect(0,0,512,512);
-  ctx.save();ctx.beginPath();ctx.ellipse(256,256,218,250,0,0,Math.PI*2);ctx.clip();
-  const scale=Math.max(440/image.width,500/image.height),w=image.width*scale,h=image.height*scale;
+  // Portrait crop sized for the curved front of the mannequin head.
+  ctx.save();ctx.beginPath();ctx.ellipse(256,256,226,250,0,0,Math.PI*2);ctx.clip();
+  const scale=Math.max(450/image.width,510/image.height),w=image.width*scale,h=image.height*scale;
   ctx.drawImage(image,(512-w)/2,(512-h)/2,w,h);ctx.restore();
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   if(fittingFaceMesh.material.map)fittingFaceMesh.material.map.dispose();
