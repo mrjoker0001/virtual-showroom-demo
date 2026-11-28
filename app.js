@@ -82,7 +82,7 @@ if($('avatarChoices')){document.querySelectorAll('[data-avatar]').forEach(b=>b.a
  $('fashionSearch').addEventListener('input',renderGarments);
  document.querySelectorAll('[data-color]').forEach(b=>b.addEventListener('click',()=>{chosenColor=b.dataset.color;document.querySelectorAll('[data-color]').forEach(x=>x.classList.toggle('active',x===b));renderSelected()}));
  document.querySelectorAll('.size').forEach(b=>b.addEventListener('click',()=>{chosenSize=b.textContent;document.querySelectorAll('.size').forEach(x=>x.classList.toggle('active',x===b));}));
- $('rotateAvatar').addEventListener('click',()=>$('avatarFigure').classList.toggle('turn'));
+ $('rotateAvatar')?.addEventListener('click',()=>$('avatarFigure').classList.toggle('turn'));
  $('faceUpload').addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/'))return alert('Please choose an image file.');if(file.size>8*1024*1024)return alert('Please choose a photo under 8 MB.');const reader=new FileReader();reader.onload=()=>{$('facePreview').src=reader.result;$('facePreview').hidden=false;$('faceInitial').hidden=true};reader.readAsDataURL(file)});
  renderGarments();renderSelected();}
 
