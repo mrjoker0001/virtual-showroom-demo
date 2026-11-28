@@ -918,9 +918,17 @@ function renderFittingGarment(){
   add(new THREE.BoxGeometry(.47,.12,.25),fabric,[0,-.48,.12]);
  }else{
   const shirtShape=new THREE.Shape();
-  shirtShape.moveTo(-.43,.76);shirtShape.lineTo(-.22,.88);shirtShape.lineTo(0,.79);
-  shirtShape.lineTo(.22,.88);shirtShape.lineTo(.43,.76);shirtShape.lineTo(.32,.18);
-  shirtShape.lineTo(.25,-.28);shirtShape.lineTo(-.25,-.28);shirtShape.lineTo(-.32,.18);shirtShape.closePath();
+  // Curved shoulder slope, shaped side seams and a gently rounded hem follow the torso silhouette.
+  shirtShape.moveTo(-.43,.75);
+  shirtShape.bezierCurveTo(-.36,.82,-.29,.88,-.22,.88);
+  shirtShape.quadraticCurveTo(-.11,.79,0,.79);
+  shirtShape.quadraticCurveTo(.11,.79,.22,.88);
+  shirtShape.bezierCurveTo(.29,.88,.36,.82,.43,.75);
+  shirtShape.bezierCurveTo(.39,.57,.35,.35,.30,.16);
+  shirtShape.quadraticCurveTo(.28,-.06,.25,-.27);
+  shirtShape.quadraticCurveTo(0,-.31,-.25,-.27);
+  shirtShape.quadraticCurveTo(-.28,-.06,-.30,.16);
+  shirtShape.bezierCurveTo(-.35,.35,-.39,.57,-.43,.75);
   add(new THREE.ExtrudeGeometry(shirtShape,{depth:.055,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.018,bevelThickness:.012}),fabric,[0,0,.235]);
   // Soft sleeve volumes and shoulder seams make the silhouette read as a garment, not a flat decal.
   for(const side of [-1,1]){
@@ -929,6 +937,9 @@ function renderFittingGarment(){
    seam([[side*.29,.13,.29],[side*.26,-.06,.29],[side*.25,-.25,.29]],.006,trim);
   }
   seam([[0,.73,.302],[0,.4,.306],[0,.12,.306],[0,-.24,.3]],.006,trim);
+  seam([[-.25,-.245,.286],[0,-.265,.30],[.25,-.245,.286]],.007,trim);
+  seam([[-.30,.16,.292],[-.27,-.03,.30],[-.25,-.25,.286]],.005,trim);
+  seam([[.30,.16,.292],[.27,-.03,.30],[.25,-.25,.286]],.005,trim);
   // Subtle drape lines run from the chest toward the waist.
   for(const side of [-1,1]){
    seam([[side*.12,.3,.305],[side*.18,.08,.306],[side*.2,-.17,.3]],.005,fabric);
