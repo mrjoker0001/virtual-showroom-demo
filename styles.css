@@ -33,3 +33,17 @@
 .remove-photo{border-color:#c58b79;color:#f0c8b9}
 .stage-controls{flex-wrap:wrap;justify-content:center;max-width:95%}
 @media(max-width:480px){.stage-controls{gap:6px}.glass-btn{padding:10px 9px;font-size:7px}.view-btn{padding:10px 9px}}
+
+/* Immersive boutique showroom */
+.showroom-live{grid-template-columns:minmax(0,1fr) 310px;min-height:650px;background:#11140f}
+.boutique-wrap{min-height:650px;background:#11140f;touch-action:none;cursor:grab}
+.boutique-wrap:active{cursor:grabbing}
+.boutique-wrap #scene{inset:0}
+.boutique-wrap #scene canvas{touch-action:none}
+.boutique-panel{position:relative;z-index:2}
+.camera-tools{position:absolute;right:20px;bottom:18px;display:flex;align-items:center;gap:12px;pointer-events:auto}
+.camera-tools button{border:1px solid #d8d0b466;background:#171a16cc;color:#eee9db;padding:10px 13px;font:8px "DM Sans";letter-spacing:.14em;cursor:pointer;backdrop-filter:blur(10px)}
+.camera-tools span,.rail-tip{font-size:8px;letter-spacing:.14em;color:#aeb29f;line-height:1.7}
+.rail-tip{margin:20px 0 0;padding-top:15px;border-top:1px solid var(--line)}
+@media(max-width:800px){.showroom-live{grid-template-columns:1fr}.boutique-wrap{min-height:520px}.boutique-panel{min-height:390px}.camera-tools{right:12px;bottom:54px}.camera-tools span{display:none}}
+@media(max-width:480px){.boutique-wrap{min-height:440px}.scene-hint{font-size:7px;left:12px}.scene-tag{font-size:7px;right:12px}.camera-tools{bottom:48px}}
