@@ -30,7 +30,7 @@ function garmentShape(material,kind=0){
  if(kind===1){shape.moveTo(-.34,.72);shape.quadraticCurveTo(-.42,.55,-.28,.28);shape.lineTo(-.19,-.72);shape.quadraticCurveTo(0,-.82,.19,-.72);shape.lineTo(.28,.28);shape.quadraticCurveTo(.42,.55,.34,.72);shape.lineTo(.13,.62);shape.lineTo(0,.5);shape.lineTo(-.13,.62);shape.closePath()}
  else if(kind===2){shape.moveTo(-.38,.72);shape.lineTo(-.17,.62);shape.lineTo(0,.52);shape.lineTo(.17,.62);shape.lineTo(.38,.72);shape.lineTo(.28,.28);shape.lineTo(.24,-.65);shape.lineTo(-.24,-.65);shape.lineTo(-.28,.28);shape.closePath()}
  else {shape.moveTo(-.38,.72);shape.lineTo(-.16,.62);shape.lineTo(0,.52);shape.lineTo(.16,.62);shape.lineTo(.38,.72);shape.lineTo(.29,.22);shape.lineTo(.24,-.72);shape.lineTo(-.24,-.72);shape.lineTo(-.29,.22);shape.closePath()}
- const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape,32),material);mesh.position.z=.035;g.add(mesh);
+ const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.085,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.018,bevelThickness:.012,curveSegments:16}),material);mesh.position.z=-.035;g.add(mesh);
  // Tailored details: folded collar, front placket, fine buttons and stitched seams.
  const detailMat=mat(0xe6d7bd,.7),buttonMat=mat(0xd5c4a2,.32,.25);
  const collarShape=new THREE.Shape();collarShape.moveTo(-.16,.66);collarShape.lineTo(0,.51);collarShape.lineTo(.16,.66);collarShape.lineTo(.09,.79);collarShape.lineTo(0,.73);collarShape.lineTo(-.09,.79);collarShape.closePath();
@@ -92,7 +92,7 @@ function buildBoutique(){
  // Two boutique rails with individual hanging looks.
  makeRail(-4.65,-1);makeRail(4.65,1);
  const positions=[[-4.65,-1.55],[-4.65,-.45],[-4.65,.65],[-4.65,1.75],[4.65,-1.55],[4.65,-.45],[4.65,.65],[4.65,1.75]];
- positions.forEach(([x,z],i)=>{const idx=i%4;const g=garmentShape(garmentColors[idx],idx);g.position.set(x+(x<0?.1:-.1),1.48,z);g.scale.set(.78,.78,.78);g.userData.product=idx;g.traverse(o=>{if(o.isMesh)o.userData.product=idx});scene.add(g);railItems.push(g)});
+ positions.forEach(([x,z],i)=>{const idx=i%4;const g=garmentShape(garmentColors[idx],idx);g.position.set(x+(x<0?.1:-.1),1.48,z);g.scale.set(.78,.78,.78);g.userData.product=idx;g.userData.baseRotation=(i%2===0?-.025:.025);g.userData.swayOffset=i*.72;g.traverse(o=>{if(o.isMesh)o.userData.product=idx});scene.add(g);railItems.push(g)});
  // Boutique display tables, folded pieces and a glowing brand wall.
  const tableMat=mat(0x604832,.38,.22);
  for(const x of [-2.65,2.65]){addBox(scene,1.05,.14,1.4,tableMat,[x,.65,-3.55]);for(const dx of [-.42,.42])addBox(scene,.07,.65,.07,brass,[x+dx,.31,-3.55]);}
@@ -151,7 +151,7 @@ function tickWalk(){if(!walkMode)return;const f=new THREE.Vector3(Math.sin(walkY
 function resize(){if(!renderer||!host.clientWidth)return;camera.aspect=host.clientWidth/Math.max(1,host.clientHeight);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)}
 function dressMannequin(index){if(!mannequinCloth||!boutiqueMannequin)return;if(mannequinCloth.parent)mannequinCloth.parent.remove(mannequinCloth);mannequinCloth=garmentShape(garmentColors[index],index);if(realMannequin){mannequinCloth.position.set(0,1.02,.23);mannequinCloth.scale.set(1.08,1.12,1);realMannequin.add(mannequinCloth)}else{mannequinCloth.position.set(0,1.78,.27);mannequinCloth.scale.set(1.22,1.35,1);boutiqueMannequin.add(mannequinCloth)}}
 function highlightRail(){railItems.forEach((g,i)=>{g.scale.set(.78,.78,.78);if(i%4===active)g.scale.set(.86,.86,.86)})}
-function animate(){requestAnimationFrame(animate);tickWalk();if(renderer&&scene&&camera)renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);tickWalk();const t=performance.now()*.001;railItems.forEach((g,i)=>{if(g.userData.swayOffset!==undefined)g.rotation.x=g.userData.baseRotation+Math.sin(t*1.15+g.userData.swayOffset)*.018});if(renderer&&scene&&camera)renderer.render(scene,camera)}
 $('prev').addEventListener('click',()=>{active=(active+products.length-1)%products.length;renderProduct();highlightRail()});
 $('next').addEventListener('click',()=>{active=(active+1)%products.length;renderProduct();highlightRail()});
 renderProduct();
