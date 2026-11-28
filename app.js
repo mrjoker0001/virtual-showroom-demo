@@ -101,8 +101,8 @@ function buildBoutique(){
   const glass=new THREE.Mesh(new THREE.PlaneGeometry(1.78,3.42),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
   glass.position.set(x,2.65,-1.2);glass.rotation.y=side*Math.PI/2;scene.add(glass);
   const frameMat=brass;
-  for(const y of [.91,4.39]){const rail=addBox(scene,.075,3.55,.075,frameMat,[x-side*.035,2.65,-1.2]);rail.rotation.y=0;break}
-  for(const z of [-2.12,-.28])addBox(scene,.075,3.55,.075,frameMat,[x-side*.035,2.65,z]);
+  for(const z of [-2.12,-.28])addBox(scene,.055,3.55,.06,frameMat,[x-side*.035,2.65,z]);
+  for(const y of [.91,4.39])addBox(scene,.055,.06,1.9,frameMat,[x-side*.035,y,-1.2]);
   const glow=new THREE.PointLight(0xffe2b5,3.2,4);glow.position.set(x-side*.38,2.9,-1.2);scene.add(glow);
  }
  mirrorPanel(-7.30,1);mirrorPanel(7.30,-1);
