@@ -60,6 +60,19 @@ function garmentShape(material,kind=0){
  const addFold=(points,opacity=.32)=>{const curve=new THREE.CatmullRomCurve3(points.map(([x,y,z])=>new THREE.Vector3(x,y,z)));const fold=new THREE.Mesh(new THREE.TubeGeometry(curve,18,.006,5,false),new THREE.MeshStandardMaterial({color:0xf4ead8,roughness:.95,transparent:true,opacity}));g.add(fold)};
  for(const side of [-1,1])addFold([[side*.22,.48,.067],[side*.19,.12,.073],[side*.2,-.28,.073],[side*.18,-.61,.067]],.36);
  if(kind===1){addFold([[-.12,.12,.073],[-.1,-.12,.078],[-.16,-.42,.078],[-.19,-.68,.073]],.28);addFold([[.12,.12,.073],[.1,-.12,.078],[.16,-.42,.078],[.19,-.68,.073]],.28)}
+ // Fine shoulder construction and curved hem piping make the hanging silhouette read more like a finished garment.
+ addFold([[-.34,.69,.061],[-.19,.63,.069],[0,.56,.072],[.19,.63,.069],[.34,.69,.061]],.48);
+ const hemY=kind===1?-.735:kind===2?-.665:-.735;
+ addFold([[-.225,hemY,.061],[-.12,hemY-.012,.064],[0,hemY-.018,.065],[.12,hemY-.012,.064],[.225,hemY,.061]],.52);
+ // Soft vertical drape lines break up the broad front panel without overpowering its fabric.
+ for(const side of [-1,1]){
+  addFold([[side*.105,.34,.071],[side*.13,.08,.075],[side*.115,-.2,.075],[side*.14,-.48,.07]],.2);
+ }
+ if(kind===0){
+  const beltMat=mat(0x8c755b,.78);
+  const belt=new THREE.Mesh(new THREE.BoxGeometry(.47,.045,.018),beltMat);belt.position.set(0,-.08,.078);g.add(belt);
+  const buckle=new THREE.Mesh(new THREE.BoxGeometry(.075,.06,.018),buttonMat);buckle.position.set(0,-.08,.091);g.add(buckle);
+ }
  const sleeveGeo=new THREE.CapsuleGeometry(.085,.43,5,10),cuffMat=mat(0xd7c9b2,.86);
  for(const s of [-1,1]){
   const sleeve=new THREE.Mesh(sleeveGeo,material);sleeve.position.set(s*.38,.28,0);sleeve.rotation.z=s*-.22;g.add(sleeve);
