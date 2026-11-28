@@ -140,7 +140,7 @@ function garmentShape(material,kind=0,withHanger=true){
  clothGeometry.setAttribute('position',new THREE.Float32BufferAttribute(clothPositions,3));
  clothGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(clothUvs,2));
  clothGeometry.setIndex(clothIndices);clothGeometry.computeVertexNormals();
- const clothFace=new THREE.Mesh(clothGeometry,material);clothFace.castShadow=true;clothFace.receiveShadow=true;clothFace.userData.hangingCloth=true;clothFace.userData.basePositions=new Float32Array(clothPositions);clothFace.userData.rows=clothRows;clothFace.userData.cols=clothCols;g.add(clothFace);
+ const clothFaceMaterial=material.clone();clothFaceMaterial.side=THREE.DoubleSide;const clothFace=new THREE.Mesh(clothGeometry,clothFaceMaterial);clothFace.castShadow=true;clothFace.receiveShadow=true;clothFace.userData.hangingCloth=true;clothFace.userData.basePositions=new Float32Array(clothPositions);clothFace.userData.rows=clothRows;clothFace.userData.cols=clothCols;g.add(clothFace);
  // Curved side gussets connect the front and back faces, giving the garment a readable side profile.
  // The softly convex cross-section adds real thickness instead of a paper-thin extruded silhouette.
  const gussetMaterial=material;
@@ -731,7 +731,7 @@ function dressMannequin(index){if(!mannequinCloth||!boutiqueMannequin)return;if(
 function highlightRail(){railItems.forEach((g,i)=>{const base=g.userData.baseScale||.78;const selected=(g.userData.product===active);const scale=selected?base*1.08:base;g.scale.set(scale,scale,scale)})}
 function animate(){
  requestAnimationFrame(animate);tickWalk();updateCamera();
- const t=performance.now()*.001;
+ const t=performance.now()*.001,refreshNormals=Math.floor(t*12)!==Math.floor((t-.016)*12);
  railItems.forEach((g,i)=>{
   if(g.userData.swayOffset===undefined)return;
   const phase=t*.82+g.userData.swayOffset,strength=g.userData.swayStrength||.014;
@@ -754,7 +754,7 @@ function animate(){
       p.setXYZ(k/3,base[k]+(u-.5)*flutter,base[k+1],base[k+2]+flutter+billow);
      }
     }
-    p.needsUpdate=true;o.geometry.computeVertexNormals();
+    p.needsUpdate=true;if(refreshNormals)o.geometry.computeVertexNormals();
    }else if(o.userData.hangingRear){
     const base=o.userData.basePositions,rows=o.userData.rows,cols=o.userData.cols;
     for(let row=0;row<=rows;row++){
@@ -765,7 +765,7 @@ function animate(){
       p.setXYZ(k/3,base[k]+ripple*.35,base[k+1],base[k+2]-ripple);
      }
     }
-    p.needsUpdate=true;o.geometry.computeVertexNormals();
+    p.needsUpdate=true;if(refreshNormals)o.geometry.computeVertexNormals();
    }else if(o.userData.hangingSleeve){
     const base=o.userData.basePositions,rings=o.userData.rings,segments=o.userData.segments;
     for(let ring=0;ring<=rings;ring++){
@@ -776,7 +776,7 @@ function animate(){
       p.setXYZ(k/3,base[k]+sway,base[k+1],base[k+2]+Math.cos(a)*sway);
      }
     }
-    p.needsUpdate=true;o.geometry.computeVertexNormals();
+    p.needsUpdate=true;if(refreshNormals)o.geometry.computeVertexNormals();
    }
   });
  });
