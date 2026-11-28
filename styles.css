@@ -18,3 +18,11 @@
 .walk-pad button{width:42px;height:42px;border:1px solid #fff8e988;background:#382b20b8;color:#fff8e9;font:18px "DM Sans",sans-serif;backdrop-filter:blur(10px);cursor:pointer;box-shadow:0 4px 14px #20160e33}
 .walk-pad button:active{background:#b18d5b}
 @media(max-width:700px){.walk-pad{display:flex}.camera-tools{right:12px;bottom:15px}.camera-tools button{padding:9px 10px;font-size:7px}}
+
+
+/* Real-world boutique photography in the browser hero */
+.hero-art{background-image:linear-gradient(90deg,#21180f22,#21180f05 48%,#21180f30),url("https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1800&q=90");background-size:cover;background-position:center 48%;border:8px solid #fffaf1}
+.hero-art:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#2b21100a 35%,#21180f77 100%);opacity:1;transform:none}
+.hero-art .art-orbit,.hero-art .art-sun,.hero-art .art-pillar,.hero-art .art-floor{display:none}
+.hero-art .art-caption{z-index:1;bottom:24px;left:25px;right:25px;color:#fffaf0;text-shadow:0 2px 12px #000b;font-size:9px;letter-spacing:.22em}
+@media(max-width:700px){.hero-art{background-position:center;background-size:cover;border-width:5px}}
