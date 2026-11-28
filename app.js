@@ -31,7 +31,7 @@ function wovenFabricTexture(seed){
 const garmentColors=products.map((p,i)=>new THREE.MeshStandardMaterial({color:p.color,map:wovenFabricTexture(i+1),roughness:.9,side:THREE.DoubleSide}));
 function mat(color,roughness=.75,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
 function addBox(parent,w,h,d,material,pos){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-function garmentShape(material,kind=0){
+function garmentShape(material,kind=0,withHanger=true){
  const g=new THREE.Group();
  const shape=new THREE.Shape();
  if(kind===1){shape.moveTo(-.34,.72);shape.quadraticCurveTo(-.42,.55,-.28,.28);shape.lineTo(-.19,-.72);shape.quadraticCurveTo(0,-.82,.19,-.72);shape.lineTo(.28,.28);shape.quadraticCurveTo(.42,.55,.34,.72);shape.lineTo(.13,.62);shape.lineTo(0,.5);shape.lineTo(-.13,.62);shape.closePath()}
@@ -79,19 +79,43 @@ function garmentShape(material,kind=0){
   const cuff=new THREE.Mesh(new THREE.CapsuleGeometry(.087,.075,4,10),cuffMat);cuff.position.set(s*.455,.075,.006);cuff.rotation.z=s*-.22;g.add(cuff);
   const cuffStitch=new THREE.Mesh(new THREE.TorusGeometry(.083,.004,5,20),detailMat);cuffStitch.position.set(s*.455,.075,.01);cuffStitch.rotation.set(Math.PI/2,0,s*-.22);cuffStitch.scale.set(1,.55,1);g.add(cuffStitch);
  }
- const hanger=new THREE.Group();const wood=mat(0xb99b6b,.55);
- const bar=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.68,8),wood);bar.rotation.z=Math.PI/2;bar.position.y=.78;hanger.add(bar);
- const a=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.23,7),wood);a.position.set(-.16,.88,0);a.rotation.z=-.7;hanger.add(a);
- const b=a.clone();b.position.x=.16;b.rotation.z=.7;hanger.add(b);
- const hook=new THREE.Mesh(new THREE.TorusGeometry(.055,.012,7,16,Math.PI*1.5),mat(0xc9c2ad,.3,.7));hook.position.set(0,1.02,0);hanger.add(hook);
- g.add(hanger);g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g;
+ if(withHanger){
+  // Sculpted walnut hanger with a continuous shoulder profile and polished brass hook.
+  const hanger=new THREE.Group(),wood=mat(0x76563b,.38,.08),brassHook=mat(0xc5a46b,.24,.82);
+  const shoulder=new THREE.CatmullRomCurve3([
+   new THREE.Vector3(-.36,.77,0),new THREE.Vector3(-.27,.84,.008),
+   new THREE.Vector3(-.12,.89,.012),new THREE.Vector3(0,.9,.014),
+   new THREE.Vector3(.12,.89,.012),new THREE.Vector3(.27,.84,.008),
+   new THREE.Vector3(.36,.77,0)
+  ]);
+  hanger.add(new THREE.Mesh(new THREE.TubeGeometry(shoulder,28,.022,8,false),wood));
+  const lowerBar=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.57,10),wood);lowerBar.rotation.z=Math.PI/2;lowerBar.position.set(0,.785,-.004);hanger.add(lowerBar);
+  const hookCurve=new THREE.CatmullRomCurve3([
+   new THREE.Vector3(0,.9,.014),new THREE.Vector3(0,.99,.014),
+   new THREE.Vector3(.018,1.055,.014),new THREE.Vector3(.075,1.055,.014),
+   new THREE.Vector3(.095,1.015,.014),new THREE.Vector3(.07,.99,.014)
+  ]);
+  hanger.add(new THREE.Mesh(new THREE.TubeGeometry(hookCurve,24,.009,8,false),brassHook));
+  const collar=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.045,12),brassHook);collar.position.set(0,.91,.014);hanger.add(collar);
+  g.add(hanger);
+ }
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g;
 }
 function makeRail(x,side){
  const dark=mat(0x554332,.42,.4),gold=mat(0xb39a6b,.32,.72);
  const rail=new THREE.Group();rail.position.set(x,0,-.15);scene.add(rail);
  addBox(rail,.12,2.7,.12,dark,[0,1.35,-1.45]);addBox(rail,.12,2.7,.12,dark,[0,1.35,2.1]);
- const bar=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,3.7,16),gold);bar.rotation.x=Math.PI/2;bar.position.set(0,2.58,.32);rail.add(bar);
- for(let z of [-1.45,2.1]){const foot=addBox(rail,.68,.08,.68,dark,[0,.05,z]);foot.rotation.y=.15}
+ const bar=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,3.7,20),gold);bar.rotation.x=Math.PI/2;bar.position.set(0,2.58,.32);rail.add(bar);
+ // Turned brass end caps and slim collars finish the boutique hanging rail.
+ for(const z of [-1.54,2.18]){
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.052,.052,.09,20),gold);cap.rotation.x=Math.PI/2;cap.position.set(0,2.58,z);rail.add(cap);
+  const collar=new THREE.Mesh(new THREE.CylinderGeometry(.047,.047,.025,20),mat(0xe0c38e,.24,.78));collar.rotation.x=Math.PI/2;collar.position.set(0,2.58,z+(z<0?.07:-.07));rail.add(collar);
+ }
+ for(let z of [-1.45,2.1]){
+  const foot=addBox(rail,.68,.08,.68,dark,[0,.05,z]);foot.rotation.y=.15;
+  const plate=addBox(rail,.48,.018,.48,gold,[0,.101,z]);plate.rotation.y=.15;
+  const postRing=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.045,20),gold);postRing.position.set(0,2.43,z);rail.add(postRing);
+ }
  const sign=addBox(rail,1.55,.42,.06,mat(0x30372d),[0,2.98,-1.5]);
  const labelCanvas=document.createElement('canvas');labelCanvas.width=768;labelCanvas.height=192;
  const labelCtx=labelCanvas.getContext('2d');labelCtx.fillStyle='#40382c';labelCtx.fillRect(0,0,768,192);
@@ -155,14 +179,14 @@ function buildBoutique(){
  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,.3,20),skin);neck.position.y=2.54;mannequin.add(neck);
  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.82,10,24),dark);torso.position.y=1.78;torso.scale.set(1.12,1,.58);mannequin.add(torso);
  for(const s of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.9,8,16),skin);arm.position.set(s*.58,1.73,.02);arm.rotation.z=s*-.12;mannequin.add(arm);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.14,1.15,8,16),dark);leg.position.set(s*.2,.67,.02);mannequin.add(leg);const shoe=new THREE.Mesh(new THREE.BoxGeometry(.28,.14,.48),dark);shoe.position.set(s*.2,.08,.13);mannequin.add(shoe)}
- mannequinCloth=garmentShape(garmentColors[0],0);mannequinCloth.name='mannequin-outfit';mannequinCloth.position.set(0,1.78,.27);mannequinCloth.scale.set(1.22,1.35,1);mannequin.add(mannequinCloth);
+ mannequinCloth=garmentShape(garmentColors[0],0,false);mannequinCloth.name='mannequin-outfit';mannequinCloth.position.set(0,1.78,.27);mannequinCloth.scale.set(1.22,1.35,1);mannequin.add(mannequinCloth);
  // Two secondary full-body display mannequins create a boutique-style presentation trio.
  for(const [side,look] of [[-1,1],[1,2]]){
   const display=mannequin.clone(true);
   const oldOutfit=display.getObjectByName('mannequin-outfit');if(oldOutfit)display.remove(oldOutfit);
   display.position.set(side*2.55,.12,-1.35);display.scale.setScalar(.68);display.rotation.y=side*.16;
   display.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
-  const outfit=garmentShape(garmentColors[look],look);outfit.position.set(0,1.78,.27);outfit.scale.set(1.22,1.35,1);display.add(outfit);scene.add(display);
+  const outfit=garmentShape(garmentColors[look],look,false);outfit.position.set(0,1.78,.27);outfit.scale.set(1.22,1.35,1);display.add(outfit);scene.add(display);
   const stand=new THREE.Mesh(new THREE.CylinderGeometry(.48,.52,.12,40),mat(0x75634c,.35,.25));stand.position.set(side*2.55,.06,-1.35);stand.castShadow=true;scene.add(stand);
   const trim=new THREE.Mesh(new THREE.TorusGeometry(.46,.012,8,48),brass);trim.rotation.x=Math.PI/2;trim.position.set(side*2.55,.125,-1.35);scene.add(trim);
  }
@@ -254,7 +278,7 @@ function setupWalkControls(){
 function moveWalk(direction){const forward=new THREE.Vector3(Math.sin(walkYaw),0,-Math.cos(walkYaw));const right=new THREE.Vector3(Math.cos(walkYaw),0,Math.sin(walkYaw));const v=direction==='forward'?forward:direction==='back'?forward.clone().negate():direction==='left'?right.clone().negate():right;walkPosition.addScaledVector(v,.7);walkPosition.x=THREE.MathUtils.clamp(walkPosition.x,-6.35,6.35);walkPosition.z=THREE.MathUtils.clamp(walkPosition.z,-5.45,5.35)}
 function tickWalk(){if(!walkMode)return;const f=new THREE.Vector3(Math.sin(walkYaw),0,-Math.cos(walkYaw));const r=new THREE.Vector3(Math.cos(walkYaw),0,Math.sin(walkYaw));let moved=false;const step=.075;for(const [key,v] of [['w',f],['arrowup',f],['s',f.clone().negate()],['arrowdown',f.clone().negate()],['d',r],['arrowright',r],['a',r.clone().negate()],['arrowleft',r.clone().negate()]])if(walkKeys[key]){walkPosition.addScaledVector(v,step);moved=true}if(moved){walkPosition.x=THREE.MathUtils.clamp(walkPosition.x,-6.35,6.35);walkPosition.z=THREE.MathUtils.clamp(walkPosition.z,-5.45,5.35);updateCamera()}}
 function resize(){if(!renderer||!host.clientWidth)return;camera.aspect=host.clientWidth/Math.max(1,host.clientHeight);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)}
-function dressMannequin(index){if(!mannequinCloth||!boutiqueMannequin)return;if(mannequinCloth.parent)mannequinCloth.parent.remove(mannequinCloth);mannequinCloth=garmentShape(garmentColors[index],index);if(realMannequin){mannequinCloth.position.set(0,1.02,.23);mannequinCloth.scale.set(1.08,1.12,1);realMannequin.add(mannequinCloth)}else{mannequinCloth.position.set(0,1.78,.27);mannequinCloth.scale.set(1.22,1.35,1);boutiqueMannequin.add(mannequinCloth)}}
+function dressMannequin(index){if(!mannequinCloth||!boutiqueMannequin)return;if(mannequinCloth.parent)mannequinCloth.parent.remove(mannequinCloth);mannequinCloth=garmentShape(garmentColors[index],index,false);if(realMannequin){mannequinCloth.position.set(0,1.02,.23);mannequinCloth.scale.set(1.08,1.12,1);realMannequin.add(mannequinCloth)}else{mannequinCloth.position.set(0,1.78,.27);mannequinCloth.scale.set(1.22,1.35,1);boutiqueMannequin.add(mannequinCloth)}}
 function highlightRail(){railItems.forEach((g,i)=>{const base=g.userData.baseScale||.78;const selected=(g.userData.product===active);const scale=selected?base*1.08:base;g.scale.set(scale,scale,scale)})}
 function animate(){requestAnimationFrame(animate);tickWalk();updateCamera();const t=performance.now()*.001;railItems.forEach((g,i)=>{if(g.userData.swayOffset!==undefined)g.rotation.x=g.userData.baseRotation+Math.sin(t*1.15+g.userData.swayOffset)*.018});if(productSpin){const display=realMannequin||boutiqueMannequin;if(display)display.rotation.y+=.008}if(renderer&&scene&&camera)renderer.render(scene,camera)}
 $('prev').addEventListener('click',()=>{active=(active+products.length-1)%products.length;renderProduct();highlightRail()});
