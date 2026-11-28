@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 
 const products=[
- {name:'The Form Overcoat',category:'SIGNATURE / OUTERWEAR',ref:'AT-001',price:'PKR 24,500',desc:'A considered silhouette with a soft structure and timeless finish.',color:0x89836f,swatch:'linear-gradient(120deg,#827c68,#b3a58d 48%,#4c5042)'},
- {name:'Sculpted Day Bag',category:'OBJECTS / LEATHER',ref:'AT-002',price:'PKR 18,900',desc:'A minimal everyday object, shaped around thoughtful details.',color:0x6e5745,swatch:'linear-gradient(120deg,#49382e,#a17b5c 55%,#342820)'},
- {name:'Contour Knit',category:'ESSENTIALS / KNITWEAR',ref:'AT-003',price:'PKR 9,800',desc:'Soft texture and clean lines create an easy, elevated essential.',color:0x9a9b83,swatch:'linear-gradient(120deg,#a9aa91,#d1cbb5 55%,#777a63)'},
- {name:'Forma Lounge Chair',category:'STUDIO / LIVING',ref:'AT-004',price:'PKR 42,000',desc:'An architectural accent that brings calm character to a room.',color:0x756d59,swatch:'linear-gradient(120deg,#5c5749,#aaa087 55%,#36372e)'}
+ {name:'The Form Overcoat',category:'WOMENSWEAR / OUTERWEAR',ref:'AT-001',price:'PKR 24,500',desc:'A tailored longline silhouette in a warm stone finish.',color:0x89836f,swatch:'linear-gradient(120deg,#827c68,#b3a58d 48%,#4c5042)'},
+ {name:'The Evening Dress',category:'WOMENSWEAR / DRESSES',ref:'AT-002',price:'PKR 18,900',desc:'A fluid evening shape with a refined, sculpted waist.',color:0x6e3945,swatch:'linear-gradient(120deg,#42242c,#a66e78 55%,#342027)'},
+ {name:'The Modern Suit',category:'MENSWEAR / TAILORING',ref:'AT-003',price:'PKR 29,800',desc:'A clean contemporary suit made for a confident entrance.',color:0x343d43,swatch:'linear-gradient(120deg,#202a30,#68727a 55%,#30383c)'},
+ {name:'The Junior Set',category:'KIDS / EVERYDAY',ref:'AT-004',price:'PKR 8,200',desc:'A playful, comfortable two-piece look for little explorers.',color:0x9a9b83,swatch:'linear-gradient(120deg,#777d60,#c4c49c 55%,#555c45)'}
 ];
 let active=0;
 const $=id=>document.getElementById(id);
@@ -12,55 +12,96 @@ function renderProduct(){
  const p=products[active];
  $('category').textContent=p.category;$('product-name').innerHTML=p.name.replace(' ','<br>');
  $('product-description').textContent=p.desc;$('product-ref').textContent=p.ref;$('product-price').textContent=p.price;
- $('swatch').style.background=p.swatch;
+ $('swatch').style.background=p.swatch;$('look-number').textContent=String(active+1).padStart(2,'0');
  $('enquire').href='https://wa.me/?text='+encodeURIComponent('Hello, I am interested in '+p.name+' ('+p.ref+'). Please share more details.');
- document.querySelector('.product-count').innerHTML='0<span>'+(active+1)+'</span> — 04';
+ if(typeof dressMannequin==='function')dressMannequin(active);
 }
-$('prev').addEventListener('click',()=>{active=(active+3)%4;renderProduct();highlightProduct()});
-$('next').addEventListener('click',()=>{active=(active+1)%4;renderProduct();highlightProduct()});
-renderProduct();
-
 const host=$('scene');
-let scene,camera,renderer,raycaster,mouse,items=[],targetRotation=-.35,dragging=false,lastX=0;
-function init(){
- if(!host)return;
- scene=new THREE.Scene();scene.background=new THREE.Color(0x20271f);scene.fog=new THREE.Fog(0x20271f,9,19);
- camera=new THREE.PerspectiveCamera(38,host.clientWidth/host.clientHeight,.1,100);camera.position.set(0,3.3,9.5);
- renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xd9d4bd,0x333b30,2));
- const key=new THREE.DirectionalLight(0xffe6bd,3.2);key.position.set(-4,8,5);key.castShadow=true;scene.add(key);
- const fill=new THREE.PointLight(0xb4bd91,35,12);fill.position.set(4,3,1);scene.add(fill);
- const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0x55594a,roughness:.8}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);
- const back=new THREE.Mesh(new THREE.BoxGeometry(12,6,.25),new THREE.MeshStandardMaterial({color:0x343c30,roughness:.9}));back.position.set(0,2.9,-3);scene.add(back);
- const platformMat=new THREE.MeshStandardMaterial({color:0x8a866f,roughness:.5,metalness:.08});
- const platform=new THREE.Mesh(new THREE.CylinderGeometry(2.7,2.9,.18,64),platformMat);platform.position.y=.08;platform.receiveShadow=true;platform.castShadow=true;scene.add(platform);
- const ring=new THREE.Mesh(new THREE.TorusGeometry(2.35,.012,8,100),new THREE.MeshStandardMaterial({color:0xc0b58e,metalness:.5,roughness:.4}));ring.rotation.x=Math.PI/2;ring.position.y=.18;scene.add(ring);
- // Four stylized display pieces around the gallery plinth.
- const mats=products.map(p=>new THREE.MeshStandardMaterial({color:p.color,roughness:.48,metalness:.04}));
- const coat=new THREE.Group();
- const body=new THREE.Mesh(new THREE.BoxGeometry(.78,1.35,.24),mats[0]);body.position.y=1.25;coat.add(body);
- const shoulders=new THREE.Mesh(new THREE.BoxGeometry(1.15,.22,.28),mats[0]);shoulders.position.y=1.83;coat.add(shoulders);
- const sleeveGeo=new THREE.CylinderGeometry(.12,.16,.95,16);
- for(const x of [-.48,.48]){const s=new THREE.Mesh(sleeveGeo,mats[0]);s.position.set(x,1.25,0);s.rotation.z=x*.5;coat.add(s)}
- const collar=new THREE.Mesh(new THREE.ConeGeometry(.2,.35,4),new THREE.MeshStandardMaterial({color:0xccc2a7}));collar.position.set(0,1.95,.08);coat.add(collar);
- coat.position.set(-1.45,.2,0);coat.rotation.y=.35;coat.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.product=0}});scene.add(coat);items.push(coat);
- const bag=new THREE.Group();const bagBody=new THREE.Mesh(new THREE.BoxGeometry(.85,.72,.32),mats[1]);bagBody.position.y=.65;bag.add(bagBody);const handle=new THREE.Mesh(new THREE.TorusGeometry(.25,.055,12,32,Math.PI),mats[1]);handle.position.set(0,1.12,0);handle.rotation.z=Math.PI;bag.add(handle);bag.position.set(1.45,.2,.1);bag.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.product=1}});scene.add(bag);items.push(bag);
- const knit=new THREE.Group();const torso=new THREE.Mesh(new THREE.CylinderGeometry(.42,.5,1.1,24),mats[2]);torso.position.y=.75;knit.add(torso);const neck=new THREE.Mesh(new THREE.TorusGeometry(.2,.07,12,32),mats[2]);neck.position.y=1.33;knit.add(neck);knit.position.set(0,.2,-1.65);knit.scale.set(.82,.9,.82);knit.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.product=2}});scene.add(knit);items.push(knit);
- const chair=new THREE.Group();const seat=new THREE.Mesh(new THREE.BoxGeometry(1.1,.22,.9),mats[3]);seat.position.y=.62;chair.add(seat);const backrest=new THREE.Mesh(new THREE.BoxGeometry(1.1,1,.2),mats[3]);backrest.position.set(0,1.12,-.34);chair.add(backrest);for(const x of [-.42,.42])for(const z of [-.32,.32]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.62,10),new THREE.MeshStandardMaterial({color:0x34372d}));leg.position.set(x,.31,z);chair.add(leg)}chair.position.set(0,.2,1.65);chair.rotation.y=-.25;chair.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.product=3}});scene.add(chair);items.push(chair);
- const archMat=new THREE.MeshStandardMaterial({color:0x777b64,roughness:.8});
- for(let i=0;i<3;i++){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.16,3.8,.18),archMat);pillar.position.set(-3.3+i*3.3,1.9,-2.65);scene.add(pillar)}
- raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
- renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)});
- renderer.domElement.addEventListener('pointermove',e=>{if(dragging){targetRotation+=(e.clientX-lastX)*.006;lastX=e.clientX}});
- renderer.domElement.addEventListener('pointerup',e=>{dragging=false;const rect=renderer.domElement.getBoundingClientRect();mouse.x=((e.clientX-rect.left)/rect.width)*2-1;mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(mouse,camera);const hit=raycaster.intersectObjects(scene.children,true).find(h=>h.object.userData.product!==undefined);if(hit){active=hit.object.userData.product;renderProduct();highlightProduct()}});
- renderer.domElement.addEventListener('wheel',e=>{camera.position.z=THREE.MathUtils.clamp(camera.position.z+e.deltaY*.008,6.5,13);e.preventDefault()},{passive:false});
- window.addEventListener('resize',resize);animate();
+let scene,camera,renderer,raycaster,mouse,theta=0,phi=1.24,radius=10.8,dragging=false,downX=0,downY=0,lastX=0,lastY=0,mannequinCloth,railItems=[];
+const garmentColors=products.map(p=>new THREE.MeshStandardMaterial({color:p.color,roughness:.82,side:THREE.DoubleSide}));
+function mat(color,roughness=.75,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
+function addBox(parent,w,h,d,material,pos){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function garmentShape(material,kind=0){
+ const g=new THREE.Group();
+ const shape=new THREE.Shape();
+ if(kind===1){shape.moveTo(-.34,.72);shape.quadraticCurveTo(-.42,.55,-.28,.28);shape.lineTo(-.19,-.72);shape.quadraticCurveTo(0,-.82,.19,-.72);shape.lineTo(.28,.28);shape.quadraticCurveTo(.42,.55,.34,.72);shape.lineTo(.13,.62);shape.lineTo(0,.5);shape.lineTo(-.13,.62);shape.closePath()}
+ else if(kind===2){shape.moveTo(-.38,.72);shape.lineTo(-.17,.62);shape.lineTo(0,.52);shape.lineTo(.17,.62);shape.lineTo(.38,.72);shape.lineTo(.28,.28);shape.lineTo(.24,-.65);shape.lineTo(-.24,-.65);shape.lineTo(-.28,.28);shape.closePath()}
+ else {shape.moveTo(-.38,.72);shape.lineTo(-.16,.62);shape.lineTo(0,.52);shape.lineTo(.16,.62);shape.lineTo(.38,.72);shape.lineTo(.29,.22);shape.lineTo(.24,-.72);shape.lineTo(-.24,-.72);shape.lineTo(-.29,.22);shape.closePath()}
+ const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape,24),material);mesh.position.z=.035;g.add(mesh);
+ const sleeveGeo=new THREE.CapsuleGeometry(.085,.43,5,10);
+ for(const s of [-1,1]){const sleeve=new THREE.Mesh(sleeveGeo,material);sleeve.position.set(s*.38,.28,0);sleeve.rotation.z=s*-.22;g.add(sleeve)}
+ const hanger=new THREE.Group();const wood=mat(0xb99b6b,.55);
+ const bar=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.68,8),wood);bar.rotation.z=Math.PI/2;bar.position.y=.78;hanger.add(bar);
+ const a=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.23,7),wood);a.position.set(-.16,.88,0);a.rotation.z=-.7;hanger.add(a);
+ const b=a.clone();b.position.x=.16;b.rotation.z=.7;hanger.add(b);
+ const hook=new THREE.Mesh(new THREE.TorusGeometry(.055,.012,7,16,Math.PI*1.5),mat(0xc9c2ad,.3,.7));hook.position.set(0,1.02,0);hanger.add(hook);
+ g.add(hanger);g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g;
 }
-function highlightProduct(){items.forEach((item,i)=>{item.scale.setScalar(i===active?1.08:1)})}
-function resize(){if(!renderer||!host.clientWidth)return;camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)}
-function animate(){requestAnimationFrame(animate);scene.rotation.y+=(targetRotation-scene.rotation.y)*.035;items.forEach((item,i)=>{item.position.y=.2+Math.sin(Date.now()*.0008+i)*.025});renderer.render(scene,camera)}
-try{init()}catch(error){console.error('3D showroom could not start:',error);host.innerHTML='<div style="padding:2rem;color:#e9e5d9">The 3D preview needs WebGL and an internet connection. Please try a modern browser.</div>'}
-
+function makeRail(x,side){
+ const dark=mat(0x282b26,.42,.55),gold=mat(0xb39a6b,.32,.72);
+ const rail=new THREE.Group();rail.position.set(x,0,-.15);scene.add(rail);
+ addBox(rail,.12,2.7,.12,dark,[0,1.35,-1.45]);addBox(rail,.12,2.7,.12,dark,[0,1.35,2.1]);
+ const bar=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,3.7,16),gold);bar.rotation.x=Math.PI/2;bar.position.set(0,2.58,.32);rail.add(bar);
+ for(let z of [-1.45,2.1]){const foot=addBox(rail,.68,.08,.68,dark,[0,.05,z]);foot.rotation.y=.15}
+ const sign=addBox(rail,1.05,.34,.05,mat(0x30372d),[0,2.95,-1.5]);
+ return rail;
+}
+function buildBoutique(){
+ if(!host)return;
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x171a16);scene.fog=new THREE.Fog(0x171a16,16,29);
+ camera=new THREE.PerspectiveCamera(48,1,.1,80);
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xe9e1cf,0x292d25,2.1));
+ const ceilingLight=new THREE.DirectionalLight(0xffe4bd,3.4);ceilingLight.position.set(-3,8,5);ceilingLight.castShadow=true;ceilingLight.shadow.mapSize.set(1024,1024);scene.add(ceilingLight);
+ for(const [x,z] of [[-4,-2],[0,-2],[4,-2],[-4,3],[4,3]]){const spot=new THREE.SpotLight(0xffdca8,75,12,.55,.55,1.4);spot.position.set(x,5.5,z);spot.target.position.set(x*.65,0,z*.6);scene.add(spot,spot.target)}
+ const floor=addBox(scene,15,.16,13,mat(0x55564c,.32,.18),[0,-.13,-.2]);
+ const back=addBox(scene,15,6,.22,mat(0x30362e,.86),[0,2.85,-6.45]);
+ const left=addBox(scene,.22,6,13,mat(0x292f29,.82),[-7.45,2.85,-.2]);
+ const right=addBox(scene,.22,6,13,mat(0x292f29,.82),[7.45,2.85,-.2]);
+ const ceiling=addBox(scene,15,.18,13,mat(0x242820,.9),[0,5.9,-.2]);
+ // Warm architectural wall panels, mirror panels and ceiling beams.
+ const panel=mat(0x42483b,.72),mirror=mat(0x777b70,.18,.72),brass=mat(0xb59a68,.35,.7);
+ for(let x of [-5.8,-3.9,-2,0,2,3.9,5.8]){addBox(scene,.035,4.8,.04,brass,[x,2.8,-6.31])}
+ for(let x of [-6.9,6.9]){const m=addBox(scene,.08,3.8,2.1,mirror,[x,2.65,-1.2]);m.material=mirror}
+ for(let z of [-4.8,-2.2,.4,3])addBox(scene,14,.08,.1,brass,[0,5.45,z]);
+ // Center presentation platform and mannequin.
+ const plinth=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.32,.2,64),mat(0x9c9279,.38,.22));plinth.position.set(0,.04,.25);plinth.receiveShadow=true;scene.add(plinth);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(1.18,.018,8,80),brass);rim.rotation.x=Math.PI/2;rim.position.set(0,.15,.25);scene.add(rim);
+ const mannequin=new THREE.Group();mannequin.position.set(0,.2,.25);scene.add(mannequin);
+ const skin=mat(0xb8a18a,.65),dark=mat(0x242923,.82);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.31,32,28),skin);head.position.y=2.82;mannequin.add(head);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,.3,20),skin);neck.position.y=2.54;mannequin.add(neck);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.82,10,24),dark);torso.position.y=1.78;torso.scale.set(1.12,1,.58);mannequin.add(torso);
+ for(const s of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.9,8,16),skin);arm.position.set(s*.58,1.73,.02);arm.rotation.z=s*-.12;mannequin.add(arm);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.14,1.15,8,16),dark);leg.position.set(s*.2,.67,.02);mannequin.add(leg);const shoe=new THREE.Mesh(new THREE.BoxGeometry(.28,.14,.48),dark);shoe.position.set(s*.2,.08,.13);mannequin.add(shoe)}
+ mannequinCloth=garmentShape(garmentColors[0],0);mannequinCloth.position.set(0,1.78,.27);mannequinCloth.scale.set(1.22,1.35,1);mannequin.add(mannequinCloth);
+ // Two boutique rails with individual hanging looks.
+ makeRail(-4.65,-1);makeRail(4.65,1);
+ const positions=[[-4.65,-1.55],[-4.65,-.45],[-4.65,.65],[-4.65,1.75],[4.65,-1.55],[4.65,-.45],[4.65,.65],[4.65,1.75]];
+ positions.forEach(([x,z],i)=>{const idx=i%4;const g=garmentShape(garmentColors[idx],idx);g.position.set(x+(x<0?.1:-.1),1.48,z);g.scale.set(.78,.78,.78);g.userData.product=idx;g.traverse(o=>{if(o.isMesh)o.userData.product=idx});scene.add(g);railItems.push(g)});
+ // Boutique display tables, folded pieces and a glowing brand wall.
+ const tableMat=mat(0x343a31,.48,.25);
+ for(const x of [-2.65,2.65]){addBox(scene,1.05,.14,1.4,tableMat,[x,.65,-3.55]);for(const dx of [-.42,.42])addBox(scene,.07,.65,.07,brass,[x+dx,.31,-3.55]);}
+ const logo=addBox(scene,2.7,.75,.06,panel,[0,4.35,-6.25]);
+ const glow=new THREE.PointLight(0xd7bd8a,12,6);glow.position.set(0,4.2,-5.5);scene.add(glow);
+ raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
+ const canvas=renderer.domElement;
+ canvas.addEventListener('pointerdown',e=>{dragging=true;downX=lastX=e.clientX;downY=lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;theta-=dx*.006;phi=THREE.MathUtils.clamp(phi+dy*.004,.48,1.72);lastX=e.clientX;lastY=e.clientY;updateCamera()});
+ const stop=e=>{if(!dragging)return;dragging=false;if(Math.hypot(e.clientX-downX,e.clientY-downY)<7){const r=canvas.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(mouse,camera);const hit=raycaster.intersectObjects(railItems,true).find(h=>h.object.userData.product!==undefined);if(hit){active=hit.object.userData.product;renderProduct();highlightRail()}}};
+ canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',()=>dragging=false);
+ canvas.addEventListener('wheel',e=>{radius=THREE.MathUtils.clamp(radius+e.deltaY*.012,6.2,15);updateCamera();e.preventDefault()},{passive:false});
+ $('cameraReset')?.addEventListener('click',()=>{theta=0;phi=1.24;radius=10.8;updateCamera()});
+ updateCamera();resize();window.addEventListener('resize',resize);animate();
+}
+function updateCamera(){if(!camera)return;const target=new THREE.Vector3(0,1.65,-.2);camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target)}
+function resize(){if(!renderer||!host.clientWidth)return;camera.aspect=host.clientWidth/Math.max(1,host.clientHeight);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)}
+function dressMannequin(index){if(!mannequinCloth)return;mannequin.remove(mannequinCloth);mannequinCloth=garmentShape(garmentColors[index],index);mannequinCloth.position.set(0,1.78,.27);mannequinCloth.scale.set(1.22,1.35,1);mannequin.add(mannequinCloth)}
+function highlightRail(){railItems.forEach((g,i)=>{g.scale.set(.78,.78,.78);if(i%4===active)g.scale.set(.86,.86,.86)})}
+function animate(){requestAnimationFrame(animate);if(renderer&&scene&&camera)renderer.render(scene,camera)}
+$('prev').addEventListener('click',()=>{active=(active+products.length-1)%products.length;renderProduct();highlightRail()});
+$('next').addEventListener('click',()=>{active=(active+1)%products.length;renderProduct();highlightRail()});
+renderProduct();
+try{buildBoutique()}catch(error){console.error('3D boutique could not start:',error);if(host)host.innerHTML='<div style="padding:2rem;color:#e9e5d9">The 3D showroom needs WebGL and an internet connection. Please try a modern browser.</div>'}
 
 // Fashion studio prototype interactions. Face photo stays local to this browser preview.
 const fashionItems=[
