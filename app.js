@@ -135,7 +135,18 @@ function buildBoutique(){
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight(0xfff5e6,0x8b7963,2.5));
  const ceilingLight=new THREE.DirectionalLight(0xffedcf,4.2);ceilingLight.position.set(-3,8,5);ceilingLight.castShadow=true;ceilingLight.shadow.mapSize.set(1024,1024);scene.add(ceilingLight);
- for(const [x,z] of [[-4,-2],[0,-2],[4,-2],[-4,3],[4,3]]){const spot=new THREE.SpotLight(0xffdca8,75,12,.55,.55,1.4);spot.position.set(x,5.5,z);spot.target.position.set(x*.65,0,z*.6);scene.add(spot,spot.target)}
+ // Focused warm-white fashion spots: soft pools of light on rails and hero display.
+ const lightingPoints=[[-4.65,-1.35,-.2],[0,-1.9,.25],[4.65,-1.35,-.2],[-4.65,3.7,.2],[4.65,3.7,.2]];
+ for(const [x,z,tx] of lightingPoints){
+  const spot=new THREE.SpotLight(0xffe4bf,34,10,.43,.72,1.25);
+  spot.position.set(x,5.48,z);spot.target.position.set(tx,1.35,z+.1);
+  spot.castShadow=false;scene.add(spot,spot.target);
+  const trim=new THREE.Mesh(new THREE.CylinderGeometry(.19,.16,.035,32),mat(0x9a8058,.3,.72));
+  trim.position.set(x,5.79,z);scene.add(trim);
+  const lens=new THREE.Mesh(new THREE.CircleGeometry(.135,32),new THREE.MeshBasicMaterial({color:0xffe8c9}));
+  lens.rotation.x=-Math.PI/2;lens.position.set(x,5.765,z);scene.add(lens);
+  const bounce=new THREE.PointLight(0xffd8a8,1.15,3.2);bounce.position.set(x,4.85,z);scene.add(bounce);
+ }
  const floor=addBox(scene,15,.16,13,mat(0xc8b99f,.28,.12),[0,-.13,-.2]);
  const back=addBox(scene,15,6,.22,mat(0xe7ddce,.82),[0,2.85,-6.45]);
  const left=addBox(scene,.22,6,13,mat(0xd8c9b4,.82),[-7.45,2.85,-.2]);
