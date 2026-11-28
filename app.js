@@ -245,8 +245,38 @@ function garmentShape(material,kind=0,withHanger=true){
  }
  // Tailored details: folded collar, front placket, fine buttons and stitched seams.
  const detailMat=mat(0xe6d7bd,.7),buttonMat=mat(0xd5c4a2,.32,.25);
- const collarShape=new THREE.Shape();collarShape.moveTo(-.16,.66);collarShape.lineTo(0,.51);collarShape.lineTo(.16,.66);collarShape.lineTo(.09,.79);collarShape.lineTo(0,.73);collarShape.lineTo(-.09,.79);collarShape.closePath();
- const collar=new THREE.Mesh(new THREE.ShapeGeometry(collarShape,16),detailMat);collar.position.z=.052;g.add(collar);
+ // Each garment gets its own neckline construction instead of one generic collar.
+ const addCollarLeaf=(points,z=.064)=>{
+  const s=new THREE.Shape();s.moveTo(points[0][0],points[0][1]);
+  for(let i=1;i<points.length;i++)s.lineTo(points[i][0],points[i][1]);
+  s.closePath();const leaf=new THREE.Mesh(new THREE.ShapeGeometry(s,18),detailMat);
+  leaf.position.z=z;g.add(leaf);return leaf;
+ };
+ const addNeckCurve=(points,radius=.009)=>{
+  const curve=new THREE.CatmullRomCurve3(points.map(([x,y,z])=>new THREE.Vector3(x,y,z)));
+  const edge=new THREE.Mesh(new THREE.TubeGeometry(curve,24,radius,7,false),detailMat);g.add(edge);
+ };
+ if(kind===1){
+  // Evening dress: a softly dipped, double-finished neckline; no shirt collar.
+  addNeckCurve([[-.245,.715,.061],[-.17,.655,.073],[-.08,.625,.079],[0,.615,.081],[.08,.625,.079],[.17,.655,.073],[.245,.715,.061]],.009);
+  addNeckCurve([[-.225,.733,.059],[-.15,.68,.069],[0,.645,.075],[.15,.68,.069],[.225,.733,.059]],.0045);
+ }else if(kind===0){
+  // Outerwear: a raised collar stand with two long, softly pointed collar leaves.
+  const stand=new THREE.Mesh(new THREE.BoxGeometry(.235,.055,.025),detailMat);stand.position.set(0,.704,.058);g.add(stand);
+  addCollarLeaf([[-.015,.72],[-.145,.79],[-.115,.655],[-.025,.585]],.075);
+  addCollarLeaf([[.015,.72],[.145,.79],[.115,.655],[.025,.585]],.075);
+ }else if(kind===2){
+  // Tailored suit: compact shirt collar peeking neatly above the lapels.
+  const stand=new THREE.Mesh(new THREE.BoxGeometry(.19,.042,.022),detailMat);stand.position.set(0,.713,.057);g.add(stand);
+  addCollarLeaf([[-.012,.73],[-.105,.785],[-.09,.685],[-.018,.645]],.072);
+  addCollarLeaf([[.012,.73],[.105,.785],[.09,.685],[.018,.645]],.072);
+ }else{
+  // Junior jacket: a rounded, smaller collar with a softer profile.
+  const soft=new THREE.Shape();soft.moveTo(-.13,.72);soft.quadraticCurveTo(-.105,.79,-.035,.755);
+  soft.quadraticCurveTo(0,.735,.035,.755);soft.quadraticCurveTo(.105,.79,.13,.72);
+  soft.quadraticCurveTo(.08,.665,0,.68);soft.quadraticCurveTo(-.08,.665,-.13,.72);soft.closePath();
+  const childCollar=new THREE.Mesh(new THREE.ShapeGeometry(soft,24),detailMat);childCollar.position.z=.067;g.add(childCollar);
+ }
  // Layered lapels give coats and suits a more tailored front silhouette.
  if(kind===0||kind===2){
   const lapelShape=new THREE.Shape();lapelShape.moveTo(0,.66);lapelShape.lineTo(.17,.62);lapelShape.lineTo(.095,.31);lapelShape.lineTo(.015,.43);lapelShape.closePath();
