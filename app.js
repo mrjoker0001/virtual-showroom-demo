@@ -847,7 +847,7 @@ function buildFittingMannequin(){
  const clothMat=new THREE.MeshStandardMaterial({color:0xd7d0c2,roughness:.88});
  fittingShirt=clothMat;
  const darkMat=new THREE.MeshStandardMaterial({color:0x343c34,roughness:.9});
- const add=(geo,mat,pos,scale,rot)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);if(scale)m.scale.set(...scale);if(rot)m.rotation.set(...rot);m.castShadow=true;fittingModel.add(m);return m};
+ const add=(geo,mat,pos,scale,rot,region=null)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);if(scale)m.scale.set(...scale);if(rot)m.rotation.set(...rot);m.castShadow=true;if(region){m.userData.fitRegion=region;m.userData.fitBasePosition=m.position.clone();m.userData.fitBaseScale=m.scale.clone()}fittingModel.add(m);return m};
  // Head, neck and softly shaped torso.
  add(new THREE.SphereGeometry(.34,40,32),skinMat,[0,1.35,0],[.82,1.12,.82]);
  // Curved front-hemisphere patch lets the uploaded portrait follow the mannequin head instead of floating as a flat card.
@@ -860,15 +860,15 @@ function buildFittingMannequin(){
  const torsoGeo=new THREE.LatheGeometry(torsoProfile,48);
  // Keep the lathed body upright: the shoulder line now meets the neck and arm joints,
  // while the narrower lower profile falls naturally toward the waist.
- add(torsoGeo,clothMat,[0,-.12,0]);
+ add(torsoGeo,clothMat,[0,-.12,0],null,null,'torso');
  // Shoulders, articulated upper arms, elbows, forearms and hands.
- add(new THREE.SphereGeometry(.22,32,24),clothMat,[-.43,.72,0],[1.08,.78,.92]);
- add(new THREE.SphereGeometry(.22,32,24),clothMat,[.43,.72,0],[1.08,.78,.92]);
+ add(new THREE.SphereGeometry(.22,32,24),clothMat,[-.43,.72,0],[1.08,.78,.92],null,'shoulder');
+ add(new THREE.SphereGeometry(.22,32,24),clothMat,[.43,.72,0],[1.08,.78,.92],null,'shoulder');
  for(const side of [-1,1]){
    // The gentle outward angle keeps the arms clear of the waist and gives garments room at the sides.
-   add(new THREE.CapsuleGeometry(.105,.34,10,20),clothMat,[side*.53,.43,.005],[1,1,1],[0,0,side*-.17]);
-   add(new THREE.SphereGeometry(.105,24,20),clothMat,[side*.60,.20,.012],[1,1,1]);
-   add(new THREE.CapsuleGeometry(.092,.34,10,20),clothMat,[side*.65,-.045,.025],[1,1,1],[0,0,side*-.045]);
+   add(new THREE.CapsuleGeometry(.105,.34,10,20),clothMat,[side*.53,.43,.005],[1,1,1],[0,0,side*-.17],'arm');
+   add(new THREE.SphereGeometry(.105,24,20),clothMat,[side*.60,.20,.012],[1,1,1],null,'arm');
+   add(new THREE.CapsuleGeometry(.092,.34,10,20),clothMat,[side*.65,-.045,.025],[1,1,1],[0,0,side*-.045],'arm');
    add(new THREE.SphereGeometry(.105,24,20),skinMat,[side*.67,-.32,.035],[.82,1.12,.78]);
    add(new THREE.CapsuleGeometry(.135,.88,8,18),darkMat,[side*.2,-1.12,0],[1,1,1]);
    add(new THREE.SphereGeometry(.16,20,16),darkMat,[side*.2,-1.62,.08],[1,.48,1.45]);
@@ -945,7 +945,22 @@ function renderFittingGarment(){
 }
 function updateFittingAvatar(){
  if(!fittingModel)return;
- fittingModel.scale.setScalar(chosenAvatar==='kids'?.78:chosenAvatar==='men'?1.05:1);
+ const profiles={
+  women:{height:1,torso:[1.025,1,1],shoulder:[.94,1,1],armX:.96,garmentX:1.0},
+  men:{height:1.05,torso:[1.08,1.015,1],shoulder:[1.12,1,1],armX:1.07,garmentX:1.08},
+  kids:{height:.78,torso:[.91,.96,.92],shoulder:[.9,.94,.92],armX:.88,garmentX:.91}
+ };
+ const profile=profiles[chosenAvatar]||profiles.women;
+ fittingModel.scale.setScalar(profile.height);
+ fittingModel.traverse(object=>{
+  const region=object.userData?.fitRegion,base=object.userData?.fitBasePosition,baseScale=object.userData?.fitBaseScale;
+  if(!region||!base||!baseScale)return;
+  object.position.copy(base);object.scale.copy(baseScale);
+  if(region==='torso')object.scale.set(baseScale.x*profile.torso[0],baseScale.y*profile.torso[1],baseScale.z*profile.torso[2]);
+  if(region==='shoulder')object.scale.set(baseScale.x*profile.shoulder[0],baseScale.y*profile.shoulder[1],baseScale.z*profile.shoulder[2]);
+  if(region==='arm')object.position.x=base.x*profile.armX;
+ });
+ fittingGarmentGroup.scale.set(profile.garmentX,1,1);
  fittingShirt.color.set(chosenColor);
  fittingModel.rotation.y=0;fitTurn=0;
  renderFittingGarment();
