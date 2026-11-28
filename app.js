@@ -58,7 +58,15 @@ function makeRail(x,side){
  addBox(rail,.12,2.7,.12,dark,[0,1.35,-1.45]);addBox(rail,.12,2.7,.12,dark,[0,1.35,2.1]);
  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,3.7,16),gold);bar.rotation.x=Math.PI/2;bar.position.set(0,2.58,.32);rail.add(bar);
  for(let z of [-1.45,2.1]){const foot=addBox(rail,.68,.08,.68,dark,[0,.05,z]);foot.rotation.y=.15}
- const sign=addBox(rail,1.05,.34,.05,mat(0x30372d),[0,2.95,-1.5]);
+ const sign=addBox(rail,1.55,.42,.06,mat(0x30372d),[0,2.98,-1.5]);
+ const labelCanvas=document.createElement('canvas');labelCanvas.width=768;labelCanvas.height=192;
+ const labelCtx=labelCanvas.getContext('2d');labelCtx.fillStyle='#40382c';labelCtx.fillRect(0,0,768,192);
+ labelCtx.strokeStyle='#c8aa78';labelCtx.lineWidth=4;labelCtx.strokeRect(12,12,744,168);
+ labelCtx.fillStyle='#f4e8d5';labelCtx.textAlign='center';labelCtx.textBaseline='middle';
+ labelCtx.font='600 42px Georgia';labelCtx.fillText(side<0?'WOMENSWEAR':'MENSWEAR  /  JUNIOR',384,91);
+ const labelTexture=new THREE.CanvasTexture(labelCanvas);labelTexture.colorSpace=THREE.SRGBColorSpace;
+ const labelFace=new THREE.Mesh(new THREE.PlaneGeometry(1.48,.37),new THREE.MeshBasicMaterial({map:labelTexture}));
+ labelFace.position.set(0,2.98,-1.465);rail.add(labelFace);
  return rail;
 }
 function buildBoutique(){
@@ -92,7 +100,8 @@ function buildBoutique(){
  // Two boutique rails with individual hanging looks.
  makeRail(-4.65,-1);makeRail(4.65,1);
  const positions=[[-4.65,-1.55],[-4.65,-.45],[-4.65,.65],[-4.65,1.75],[4.65,-1.55],[4.65,-.45],[4.65,.65],[4.65,1.75]];
- positions.forEach(([x,z],i)=>{const idx=i%4;const g=garmentShape(garmentColors[idx],idx);g.position.set(x+(x<0?.1:-.1),1.48,z);g.scale.set(.78,.78,.78);g.userData.baseScale=.78;g.userData.product=idx;g.userData.baseRotation=(i%2===0?-.025:.025);g.userData.swayOffset=i*.72;g.traverse(o=>{if(o.isMesh)o.userData.product=idx});scene.add(g);railItems.push(g)});
+ let leftSlot=0,rightSlot=0;
+ positions.forEach(([x,z])=>{const slot=x<0?leftSlot++:rightSlot++;const idx=x<0?[0,1,1,3][slot]:[2,2,3,2][slot];const g=garmentShape(garmentColors[idx],idx);g.position.set(x+(x<0?.1:-.1),1.48,z);g.scale.set(.78,.78,.78);g.userData.baseScale=.78;g.userData.product=idx;g.userData.baseRotation=(slot%2===0?-.025:.025);g.userData.swayOffset=slot*.72+(x<0?0:2);g.traverse(o=>{if(o.isMesh)o.userData.product=idx});scene.add(g);railItems.push(g)});
  // Boutique display tables, folded pieces and a glowing brand wall.
  const tableMat=mat(0x604832,.38,.22);
  for(const x of [-2.65,2.65]){addBox(scene,1.05,.14,1.4,tableMat,[x,.65,-3.55]);for(const dx of [-.42,.42])addBox(scene,.07,.65,.07,brass,[x+dx,.31,-3.55]);}
