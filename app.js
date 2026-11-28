@@ -175,7 +175,28 @@ function buildBoutique(){
  const ceiling=addBox(scene,15,.18,13,mat(0xf0e8dc,.9),[0,5.9,-.2]);
  // Warm architectural wall panels, mirror panels and ceiling beams.
  const panel=mat(0x8b765b,.72),mirror=mat(0xb5b2a9,.12,.82),brass=mat(0xb59a68,.35,.7);
- for(let x of [-5.8,-3.9,-2,0,2,3.9,5.8]){addBox(scene,.035,4.8,.04,brass,[x,2.8,-6.31])}
+ // Walnut feature bays with fine vertical fluting and restrained brass reveals.
+ const walnut=mat(0x6c5039,.48,.12),walnutLight=mat(0x806247,.52,.08);
+ for(const x of [-6.75,-4.75,-2.75,2.75,4.75,6.75]){
+  addBox(scene,1.55,4.55,.075,walnut,[x,2.82,-6.30]);
+  for(let k=-4;k<=4;k++){
+   const slat=new THREE.Mesh(new THREE.BoxGeometry(.018,4.32,.025),k%2?walnutLight:panel);
+   slat.position.set(x+k*.145,2.82,-6.245);scene.add(slat);
+  }
+  for(const edge of [-.79,.79])addBox(scene,.025,4.62,.035,brass,[x+edge,2.82,-6.22]);
+ }
+ addBox(scene,14.7,.16,.11,walnut,[0,.18,-6.28]);
+ addBox(scene,14.7,.055,.12,brass,[0,.29,-6.22]);
+ addBox(scene,14.7,.10,.12,walnut,[0,5.18,-6.28]);
+ addBox(scene,14.7,.035,.13,brass,[0,5.12,-6.20]);
+ for(let x of [-5.8,-3.9,-2,0,2,3.9,5.8]){addBox(scene,.035,4.8,.04,brass,[x,2.8,-6.18])}
+ // Warm wall sconces add a soft vertical wash between display bays.
+ for(const x of [-5.75,0,5.75]){
+  addBox(scene,.16,.48,.07,walnut,[x,3.35,-6.12]);
+  const lamp=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.24,6,12),new THREE.MeshBasicMaterial({color:0xffe2b7}));
+  lamp.position.set(x,3.35,-6.055);scene.add(lamp);
+  const wash=new THREE.PointLight(0xffd6a4,1.25,2.8);wash.position.set(x,3.35,-5.85);scene.add(wash);
+ }
  for(let x of [-6.9,6.9]){const m=addBox(scene,.08,3.8,2.1,mirror,[x,2.65,-1.2]);m.material=mirror}
  for(let z of [-4.8,-2.2,.4,3])addBox(scene,14,.08,.1,brass,[0,5.45,z]);
  // Mirror-like boutique panels: layered reflective glass, fine brass framing and soft vertical highlights.
