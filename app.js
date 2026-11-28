@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 
 const products=[
  {name:'The Form Overcoat',category:'WOMENSWEAR / OUTERWEAR',ref:'AT-001',price:'PKR 24,500',desc:'A tailored longline silhouette in a warm stone finish.',color:0x89836f,swatch:'linear-gradient(120deg,#827c68,#b3a58d 48%,#4c5042)'},
@@ -147,21 +148,15 @@ function buildBoutique(){
  for(let z of [-4.8,-2.2,.4,3])addBox(scene,14,.08,.1,brass,[0,5.45,z]);
  // Mirror-like boutique panels: layered reflective glass, fine brass framing and soft vertical highlights.
  function mirrorPanel(x,side){
-  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=512;
-  const ctx=canvas.getContext('2d');
-  const grad=ctx.createLinearGradient(0,0,256,0);
-  grad.addColorStop(0,'#777b75');grad.addColorStop(.22,'#d9d8cd');grad.addColorStop(.48,'#aeb3aa');grad.addColorStop(.72,'#e8e4d7');grad.addColorStop(1,'#777d76');
-  ctx.fillStyle=grad;ctx.fillRect(0,0,256,512);
-  const sheen=ctx.createLinearGradient(0,0,256,0);sheen.addColorStop(0,'rgba(255,255,255,0)');sheen.addColorStop(.42,'rgba(255,255,255,.28)');sheen.addColorStop(.56,'rgba(255,255,255,.04)');sheen.addColorStop(1,'rgba(255,255,255,0)');
-  ctx.fillStyle=sheen;ctx.fillRect(0,0,256,512);
-  for(let i=0;i<7;i++){ctx.fillStyle='rgba(255,248,230,'+(i%2?.035:.07)+')';ctx.fillRect(18+i*34,0,2,512)}
-  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
-  const glass=new THREE.Mesh(new THREE.PlaneGeometry(1.78,3.42),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
-  glass.position.set(x,2.65,-1.2);glass.rotation.y=side*Math.PI/2;scene.add(glass);
-  const frameMat=brass;
-  for(const z of [-2.12,-.28])addBox(scene,.055,3.55,.06,frameMat,[x-side*.035,2.65,z]);
-  for(const y of [.91,4.39])addBox(scene,.055,.06,1.9,frameMat,[x-side*.035,y,-1.2]);
-  const glow=new THREE.PointLight(0xffe2b5,3.2,4);glow.position.set(x-side*.38,2.9,-1.2);scene.add(glow);
+  // Real-time planar reflection makes the mirror respond to the showroom scene.
+  const mirror=new Reflector(new THREE.PlaneGeometry(1.78,3.42),{
+   clipBias:.003,textureWidth:512,textureHeight:768,color:0xaaa69c
+  });
+  mirror.position.set(x,2.65,-1.2);mirror.rotation.y=side*Math.PI/2;scene.add(mirror);
+  // Slim champagne-brass frame and restrained warm edge lighting.
+  for(const z of [-2.12,-.28])addBox(scene,.055,3.55,.06,brass,[x-side*.035,2.65,z]);
+  for(const y of [.91,4.39])addBox(scene,.055,.06,1.9,brass,[x-side*.035,y,-1.2]);
+  const glow=new THREE.PointLight(0xffe2b5,2.1,3.5);glow.position.set(x-side*.38,2.9,-1.2);scene.add(glow);
  }
  mirrorPanel(-7.30,1);mirrorPanel(7.30,-1);
  // Concealed warm cove strips add a soft architectural glow without a neon effect.
