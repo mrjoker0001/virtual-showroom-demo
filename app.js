@@ -42,16 +42,30 @@ function garmentShape(material,kind=0){
  const detailMat=mat(0xe6d7bd,.7),buttonMat=mat(0xd5c4a2,.32,.25);
  const collarShape=new THREE.Shape();collarShape.moveTo(-.16,.66);collarShape.lineTo(0,.51);collarShape.lineTo(.16,.66);collarShape.lineTo(.09,.79);collarShape.lineTo(0,.73);collarShape.lineTo(-.09,.79);collarShape.closePath();
  const collar=new THREE.Mesh(new THREE.ShapeGeometry(collarShape,16),detailMat);collar.position.z=.052;g.add(collar);
+ // Layered lapels give coats and suits a more tailored front silhouette.
+ if(kind===0||kind===2){
+  const lapelShape=new THREE.Shape();lapelShape.moveTo(0,.66);lapelShape.lineTo(.17,.62);lapelShape.lineTo(.095,.31);lapelShape.lineTo(.015,.43);lapelShape.closePath();
+  const lapelMat=mat(0xc9b99f,.82);
+  const leftLapel=new THREE.Mesh(new THREE.ShapeGeometry(lapelShape,12),lapelMat);leftLapel.position.set(-.105,0,.061);g.add(leftLapel);
+  const rightLapel=leftLapel.clone();rightLapel.scale.x=-1;rightLapel.position.x=.105;g.add(rightLapel);
+ }
  if(kind!==1){
   const placket=new THREE.Mesh(new THREE.BoxGeometry(.025,.78,.012),detailMat);placket.position.set(0,.12,.055);g.add(placket);
-  for(let y of [.42,.22,.02,-.18,-.38]){const button=new THREE.Mesh(new THREE.SphereGeometry(.022,10,8),buttonMat);button.position.set(.045,y,.071);g.add(button)}
+  for(let y of [.42,.22,.02,-.18,-.38]){
+   const button=new THREE.Mesh(new THREE.SphereGeometry(.022,12,10),buttonMat);button.position.set(.045,y,.071);g.add(button);
+   const buttonHole=new THREE.Mesh(new THREE.SphereGeometry(.006,6,6),mat(0x5b5144,.9));buttonHole.position.set(.045,y,.091);g.add(buttonHole);
+  }
  }
  const seamMat=new THREE.LineBasicMaterial({color:0xe8ddca,transparent:true,opacity:.42});
  const addFold=(points,opacity=.32)=>{const curve=new THREE.CatmullRomCurve3(points.map(([x,y,z])=>new THREE.Vector3(x,y,z)));const fold=new THREE.Mesh(new THREE.TubeGeometry(curve,18,.006,5,false),new THREE.MeshStandardMaterial({color:0xf4ead8,roughness:.95,transparent:true,opacity}));g.add(fold)};
  for(const side of [-1,1])addFold([[side*.22,.48,.067],[side*.19,.12,.073],[side*.2,-.28,.073],[side*.18,-.61,.067]],.36);
  if(kind===1){addFold([[-.12,.12,.073],[-.1,-.12,.078],[-.16,-.42,.078],[-.19,-.68,.073]],.28);addFold([[.12,.12,.073],[.1,-.12,.078],[.16,-.42,.078],[.19,-.68,.073]],.28)}
- const sleeveGeo=new THREE.CapsuleGeometry(.085,.43,5,10);
- for(const s of [-1,1]){const sleeve=new THREE.Mesh(sleeveGeo,material);sleeve.position.set(s*.38,.28,0);sleeve.rotation.z=s*-.22;g.add(sleeve)}
+ const sleeveGeo=new THREE.CapsuleGeometry(.085,.43,5,10),cuffMat=mat(0xd7c9b2,.86);
+ for(const s of [-1,1]){
+  const sleeve=new THREE.Mesh(sleeveGeo,material);sleeve.position.set(s*.38,.28,0);sleeve.rotation.z=s*-.22;g.add(sleeve);
+  const cuff=new THREE.Mesh(new THREE.CapsuleGeometry(.087,.075,4,10),cuffMat);cuff.position.set(s*.455,.075,.006);cuff.rotation.z=s*-.22;g.add(cuff);
+  const cuffStitch=new THREE.Mesh(new THREE.TorusGeometry(.083,.004,5,20),detailMat);cuffStitch.position.set(s*.455,.075,.01);cuffStitch.rotation.set(Math.PI/2,0,s*-.22);cuffStitch.scale.set(1,.55,1);g.add(cuffStitch);
+ }
  const hanger=new THREE.Group();const wood=mat(0xb99b6b,.55);
  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.68,8),wood);bar.rotation.z=Math.PI/2;bar.position.y=.78;hanger.add(bar);
  const a=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.23,7),wood);a.position.set(-.16,.88,0);a.rotation.z=-.7;hanger.add(a);
