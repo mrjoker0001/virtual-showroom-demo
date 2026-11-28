@@ -25,3 +25,11 @@
 #avatar3d~.avatar-figure{display:none}
 .avatar-stage:has(#avatar3d canvas) .avatar-halo{z-index:1}
 @media(max-width:480px){#avatar3d{inset:60px 0 100px}}
+
+/* Phase 3: clear view controls and a visible local face-photo preview. */
+.view-controls{display:flex;gap:6px}
+.view-btn{padding:11px 12px}
+.view-btn.active{background:var(--olive);color:#171a16;border-color:var(--olive)}
+.remove-photo{border-color:#c58b79;color:#f0c8b9}
+.stage-controls{flex-wrap:wrap;justify-content:center;max-width:95%}
+@media(max-width:480px){.stage-controls{gap:6px}.glass-btn{padding:10px 9px;font-size:7px}.view-btn{padding:10px 9px}}
