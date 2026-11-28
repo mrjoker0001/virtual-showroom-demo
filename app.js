@@ -97,7 +97,7 @@ function buildBoutique(){
 
 // Real CC0 fashion assets: load asynchronously; retain procedural fallbacks if unavailable.
 gltfLoader.load('https://files.innerscene.com/library/standing-mannequin-original-retail-fixture-84ea17f0/726be5dfdcddbbd754d4/standing-mannequin-original-retail-fixture.glb',gltf=>{
- const model=gltf.scene;const bounds=new THREE.Box3().setFromObject(model);const dims=bounds.getSize(new THREE.Vector3());model.scale.setScalar(2/Math.max(dims.y,.01));const scaled=new THREE.Box3().setFromObject(model);model.position.set(0,.16-scaled.min.y,.25);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(model);boutiqueMannequin.visible=false;
+ const model=gltf.scene;const bounds=new THREE.Box3().setFromObject(model);const dims=bounds.getSize(new THREE.Vector3());model.scale.setScalar(2/Math.max(dims.y,.01));const scaled=new THREE.Box3().setFromObject(model);model.position.set(0,.16-scaled.min.y,.25);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(model);if(mannequinCloth){boutiqueMannequin.remove(mannequinCloth);mannequinCloth.position.set(0,1.02,.23);mannequinCloth.scale.set(1.08,1.12,1);model.add(mannequinCloth)}boutiqueMannequin.visible=false;
 },undefined,err=>console.warn('CC0 mannequin model unavailable; using fallback.',err));
 gltfLoader.load('https://cdn.3dassets.dev/assets/35454/v1/model.glb',gltf=>{
  const jacket=gltf.scene;jacket.position.set(-4.55,2.58,-1.55);jacket.scale.setScalar(.92);jacket.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.product=0}});jacket.userData.product=0;scene.add(jacket);railItems.push(jacket);
@@ -106,7 +106,7 @@ gltfLoader.load('https://cdn.3dassets.dev/assets/35454/v1/model.glb',gltf=>{
 }
 function updateCamera(){if(!camera)return;const target=new THREE.Vector3(0,1.65,-.2);camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target)}
 function resize(){if(!renderer||!host.clientWidth)return;camera.aspect=host.clientWidth/Math.max(1,host.clientHeight);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)}
-function dressMannequin(index){if(!mannequinCloth||!boutiqueMannequin)return;boutiqueMannequin.remove(mannequinCloth);mannequinCloth=garmentShape(garmentColors[index],index);mannequinCloth.position.set(0,1.78,.27);mannequinCloth.scale.set(1.22,1.35,1);boutiqueMannequin.add(mannequinCloth)}
+function dressMannequin(index){if(!mannequinCloth||!boutiqueMannequin)return;if(mannequinCloth.parent)mannequinCloth.parent.remove(mannequinCloth);mannequinCloth=garmentShape(garmentColors[index],index);if(realMannequin){mannequinCloth.position.set(0,1.02,.23);mannequinCloth.scale.set(1.08,1.12,1);realMannequin.add(mannequinCloth)}else{mannequinCloth.position.set(0,1.78,.27);mannequinCloth.scale.set(1.22,1.35,1);boutiqueMannequin.add(mannequinCloth)}}
 function highlightRail(){railItems.forEach((g,i)=>{g.scale.set(.78,.78,.78);if(i%4===active)g.scale.set(.86,.86,.86)})}
 function animate(){requestAnimationFrame(animate);if(renderer&&scene&&camera)renderer.render(scene,camera)}
 $('prev').addEventListener('click',()=>{active=(active+products.length-1)%products.length;renderProduct();highlightRail()});
