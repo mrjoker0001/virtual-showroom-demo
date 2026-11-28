@@ -87,6 +87,31 @@ function buildBoutique(){
  for(let x of [-5.8,-3.9,-2,0,2,3.9,5.8]){addBox(scene,.035,4.8,.04,brass,[x,2.8,-6.31])}
  for(let x of [-6.9,6.9]){const m=addBox(scene,.08,3.8,2.1,mirror,[x,2.65,-1.2]);m.material=mirror}
  for(let z of [-4.8,-2.2,.4,3])addBox(scene,14,.08,.1,brass,[0,5.45,z]);
+ // Mirror-like boutique panels: layered reflective glass, fine brass framing and soft vertical highlights.
+ function mirrorPanel(x,side){
+  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=512;
+  const ctx=canvas.getContext('2d');
+  const grad=ctx.createLinearGradient(0,0,256,0);
+  grad.addColorStop(0,'#777b75');grad.addColorStop(.22,'#d9d8cd');grad.addColorStop(.48,'#aeb3aa');grad.addColorStop(.72,'#e8e4d7');grad.addColorStop(1,'#777d76');
+  ctx.fillStyle=grad;ctx.fillRect(0,0,256,512);
+  const sheen=ctx.createLinearGradient(0,0,256,0);sheen.addColorStop(0,'rgba(255,255,255,0)');sheen.addColorStop(.42,'rgba(255,255,255,.28)');sheen.addColorStop(.56,'rgba(255,255,255,.04)');sheen.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=sheen;ctx.fillRect(0,0,256,512);
+  for(let i=0;i<7;i++){ctx.fillStyle='rgba(255,248,230,'+(i%2?.035:.07)+')';ctx.fillRect(18+i*34,0,2,512)}
+  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+  const glass=new THREE.Mesh(new THREE.PlaneGeometry(1.78,3.42),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
+  glass.position.set(x,2.65,-1.2);glass.rotation.y=side*Math.PI/2;scene.add(glass);
+  const frameMat=brass;
+  for(const y of [.91,4.39]){const rail=addBox(scene,.075,3.55,.075,frameMat,[x-side*.035,2.65,-1.2]);rail.rotation.y=0;break}
+  for(const z of [-2.12,-.28])addBox(scene,.075,3.55,.075,frameMat,[x-side*.035,2.65,z]);
+  const glow=new THREE.PointLight(0xffe2b5,3.2,4);glow.position.set(x-side*.38,2.9,-1.2);scene.add(glow);
+ }
+ mirrorPanel(-7.30,1);mirrorPanel(7.30,-1);
+ // Concealed warm cove strips add a soft architectural glow without a neon effect.
+ const coveMat=new THREE.MeshBasicMaterial({color:0xffd9a3});
+ for(const z of [-5.5,4.8]){
+  const strip=new THREE.Mesh(new THREE.BoxGeometry(11.8,.025,.045),coveMat);strip.position.set(0,5.72,z);scene.add(strip);
+  const cove=new THREE.PointLight(0xffd5a0,2.4,9);cove.position.set(0,5.35,z);scene.add(cove);
+ }
  // Center presentation platform and mannequin.
  const plinth=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.32,.2,64),mat(0xe7ddce,.3,.18));plinth.position.set(0,.04,.25);plinth.receiveShadow=true;scene.add(plinth);
  const rim=new THREE.Mesh(new THREE.TorusGeometry(1.18,.018,8,80),brass);rim.rotation.x=Math.PI/2;rim.position.set(0,.15,.25);scene.add(rim);
@@ -121,6 +146,11 @@ function buildBoutique(){
    const piece=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.075,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.018,bevelThickness:.012}),foldedMats[(layer+offset)%foldedMats.length]);
    piece.rotation.x=-Math.PI/2;piece.rotation.z=(layer-1)*.035;piece.position.set(x+(layer%2)*.035,.755+layer*.075,z+(layer%2)*.025);piece.castShadow=true;piece.receiveShadow=true;scene.add(piece);
    const fold=new THREE.Mesh(new THREE.BoxGeometry(.025,.008,.32),mat(0xe3d5c0,.96));fold.position.set(x-.18+(layer%2)*.035,.84+layer*.075,z+.015);fold.rotation.y=(layer-1)*.035;scene.add(fold);
+   // Fine raised fabric ridges catch the warm display light like folded textile.
+   for(let ridge=0;ridge<3;ridge++){
+    const line=new THREE.Mesh(new THREE.BoxGeometry(.006,.004,.29),mat(0xe9dfcf,.98));
+    line.position.set(x-.24+ridge*.045+(layer%2)*.035,.842+layer*.075,z-.005);line.rotation.y=(layer-1)*.035;scene.add(line);
+   }
   }
   const tag=addBox(scene,.13,.018,.085,mat(0xe9ddc8,.85),[x+.27,.91,z+.18]);tag.rotation.y=-.18;
   const tagLine=addBox(scene,.006,.003,.045,brass,[x+.27,.922,z+.18]);tagLine.rotation.y=-.18;
