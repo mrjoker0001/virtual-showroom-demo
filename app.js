@@ -142,6 +142,46 @@ function garmentShape(material,kind=0,withHanger=true){
  if(kind===0||kind===2){
   backSeam([[-.22,-.09,backZ],[-.1,-.105,backZ],[0,-.11,backZ],[.1,-.105,backZ],[.22,-.09,backZ]],.004);
  }
+ // A softly shaped rear cloth panel gives the reverse view its own volume and drape.
+ // Keep the detail low-contrast so it reads as fabric under warm showroom lighting.
+ const rearPositions=[],rearIndices=[],rearUvs=[];
+ const rearRows=[.58,.34,.08,-.2,-.48,kind===1?-.735:kind===2?-.665:-.735];
+ const rearCols=9;
+ rearRows.forEach((y,row)=>{
+  const half=kind===1?.29:kind===2?.31:.32;
+  for(let col=0;col<rearCols;col++){
+   const u=col/(rearCols-1),x=(u*2-1)*half;
+   const fullness=Math.sin(u*Math.PI)*.035;
+   const verticalWave=.012*Math.sin((y+.7)*8+u*9)*Math.sin(u*Math.PI);
+   rearPositions.push(x,y+verticalWave,-.054-fullness);
+   rearUvs.push(u,row/(rearRows.length-1));
+  }
+ });
+ for(let row=0;row<rearRows.length-1;row++){
+  for(let col=0;col<rearCols-1;col++){
+   const a=row*rearCols+col,b=a+1,c=a+rearCols,d=c+1;
+   rearIndices.push(a,b,c,b,d,c);
+  }
+ }
+ const rearGeometry=new THREE.BufferGeometry();
+ rearGeometry.setAttribute('position',new THREE.Float32BufferAttribute(rearPositions,3));
+ rearGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(rearUvs,2));
+ rearGeometry.setIndex(rearIndices);rearGeometry.computeVertexNormals();
+ const rearMaterial=material.clone();rearMaterial.side=THREE.DoubleSide;
+ const rearPanel=new THREE.Mesh(rearGeometry,rearMaterial);rearPanel.castShadow=true;rearPanel.receiveShadow=true;g.add(rearPanel);
+ // Rear drape folds follow gravity from the shoulder and gather gently toward the hem.
+ const rearFoldMaterial=new THREE.MeshStandardMaterial({color:0xf0e6d8,roughness:1,transparent:true,opacity:.17});
+ for(const side of [-1,0,1]){
+  const x=side*(kind===1?.13:.16);
+  const rearCurve=new THREE.CatmullRomCurve3([
+   new THREE.Vector3(x*.82,.48,-.085),
+   new THREE.Vector3(x,.16,-.09),
+   new THREE.Vector3(x*.92,-.2,-.09),
+   new THREE.Vector3(x*1.12,kind===1?-.52:-.5,-.083)
+  ]);
+  const rearFold=new THREE.Mesh(new THREE.TubeGeometry(rearCurve,20,.0045,5,false),rearFoldMaterial);
+  rearFold.castShadow=false;g.add(rearFold);
+ }
  // Tailored details: folded collar, front placket, fine buttons and stitched seams.
  const detailMat=mat(0xe6d7bd,.7),buttonMat=mat(0xd5c4a2,.32,.25);
  const collarShape=new THREE.Shape();collarShape.moveTo(-.16,.66);collarShape.lineTo(0,.51);collarShape.lineTo(.16,.66);collarShape.lineTo(.09,.79);collarShape.lineTo(0,.73);collarShape.lineTo(-.09,.79);collarShape.closePath();
