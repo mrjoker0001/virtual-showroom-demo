@@ -327,7 +327,58 @@ function buildBoutique(){
  welcomeMat.rotation.x=-Math.PI/2;welcomeMat.position.set(0,-.038,5.22);scene.add(welcomeMat);
  const welcomeInset=new THREE.Mesh(new THREE.PlaneGeometry(3.39,.66),mat(0xb8a58a,.94));
  welcomeInset.rotation.x=-Math.PI/2;welcomeInset.position.set(0,-.029,5.22);scene.add(welcomeInset);
- // Layered stone-look floor insets and a soft central rug define the presentation zone.
+  // Private fitting suite: an open-front architectural booth on the right side of the entrance.
+ // Its doorway faces the central aisle; the opposite side of the showroom stays unobstructed.
+ const fitting=new THREE.Group();fitting.position.set(5.18,0,3.82);scene.add(fitting);
+ const suiteWalnut=mat(0x72563e,.5,.1),suiteStone=mat(0xe4d8c7,.3,.12);
+ addBox(fitting,.09,2.92,2.42,suiteWalnut,[.98,1.46,0]);
+ addBox(fitting,1.98,2.92,.09,suiteWalnut,[0,1.46,-1.19]);
+ addBox(fitting,1.98,2.92,.09,suiteWalnut,[0,1.46,1.19]);
+ // Champagne metal reveals trace the open entrance and upper canopy.
+ for(const z of [-1.13,1.13])addBox(fitting,.045,2.98,.045,brass,[-.96,1.49,z]);
+ addBox(fitting,.055,.055,2.36,brass,[-.96,2.96,0]);
+ addBox(fitting,2.04,.07,2.48,suiteStone,[0,2.98,0]);
+ // Soft pleated curtain wings give privacy while leaving a generous walk-in opening.
+ const curtainMat=mat(0xc9b9a4,.96);
+ for(const side of [-1,1]){
+  const curtain=new THREE.Group();curtain.position.set(-.89,0,side*.83);fitting.add(curtain);
+  for(let fold=0;fold<7;fold++){
+   const pleat=addBox(curtain,.035,2.58,.105,fold%2?mat(0xd4c5b2,.98):curtainMat,[0,1.31,side*fold*.055]);
+   pleat.position.z=side*fold*.055;
+  }
+  addBox(fitting,.045,.06,.58,brass,[-.88,2.7,side*.83]);
+ }
+ // Full-height fitting mirror, brass perimeter and warm vertical light.
+ const fittingMirror=new THREE.Mesh(new THREE.PlaneGeometry(1.28,2.22),new THREE.MeshPhysicalMaterial({color:0xc5c5c0,metalness:.72,roughness:.12,clearcoat:.7}));
+ fittingMirror.position.set(.925,1.62,0);fittingMirror.rotation.y=-Math.PI/2;fitting.add(fittingMirror);
+ for(const z of [-.67,.67])addBox(fitting,.035,2.3,.035,brass,[.91,1.62,z]);
+ for(const y of [.48,2.76])addBox(fitting,.035,.035,1.38,brass,[.91,y,0]);
+ for(const z of [-.78,.78]){
+  const lightBar=new THREE.Mesh(new THREE.BoxGeometry(.055,2.15,.055),new THREE.MeshBasicMaterial({color:0xffe2bd}));
+  lightBar.position.set(.78,1.65,z);fitting.add(lightBar);
+  const glow=new THREE.PointLight(0xffd9ad,1.25,2.4);glow.position.set(.48,1.8,z);fitting.add(glow);
+ }
+ // Upholstered fitting bench and a small stone pedestal for accessories.
+ addBox(fitting,.82,.36,1.26,suiteWalnut,[.22,.36,0]);
+ addBox(fitting,.86,.16,1.3,mat(0xb9a58c,.92),[.22,.62,0]);
+ for(const z of [-.48,.48])addBox(fitting,.07,.32,.07,brass,[.22,.16,z]);
+ addBox(fitting,.38,.88,.38,suiteStone,[.18,.44,.88]);
+ const fittingTop=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.045,32),brass);
+ fittingTop.position.set(.18,.9,.88);fitting.add(fittingTop);
+ // Suite label faces the main showroom aisle.
+ const suiteCanvas=document.createElement('canvas');suiteCanvas.width=640;suiteCanvas.height=192;
+ const suiteCtx=suiteCanvas.getContext('2d');suiteCtx.fillStyle='#594431';suiteCtx.fillRect(0,0,640,192);
+ suiteCtx.strokeStyle='#c9ad7e';suiteCtx.lineWidth=3;suiteCtx.strokeRect(12,12,616,168);
+ suiteCtx.fillStyle='#f3e7d5';suiteCtx.textAlign='center';suiteCtx.font='43px Georgia';suiteCtx.fillText('PRIVATE FITTING',320,91);
+ suiteCtx.fillStyle='#d7c19d';suiteCtx.font='17px Arial';suiteCtx.fillText('YOUR PERSONAL STYLE SUITE',320,133);
+ const suiteTexture=new THREE.CanvasTexture(suiteCanvas);suiteTexture.colorSpace=THREE.SRGBColorSpace;
+ const suiteSign=new THREE.Mesh(new THREE.PlaneGeometry(1.75,.52),new THREE.MeshBasicMaterial({map:suiteTexture}));
+ suiteSign.position.set(-1.035,2.55,0);suiteSign.rotation.y=-Math.PI/2;fitting.add(suiteSign);
+ const suiteRug=new THREE.Mesh(new THREE.PlaneGeometry(1.65,1.95),mat(0x9c886f,.98));
+ suiteRug.rotation.x=-Math.PI/2;suiteRug.position.set(-.02,-.035,0);fitting.add(suiteRug);
+ const suiteRugInset=new THREE.Mesh(new THREE.PlaneGeometry(1.49,1.79),mat(0xb9a78e,.98));
+ suiteRugInset.rotation.x=-Math.PI/2;suiteRugInset.position.set(-.02,-.026,0);fitting.add(suiteRugInset);
+// Layered stone-look floor insets and a soft central rug define the presentation zone.
  const rug=new THREE.Mesh(new THREE.PlaneGeometry(5.6,4.1),mat(0xb6a487,.92));
  rug.rotation.x=-Math.PI/2;rug.position.set(0,-.035,.1);scene.add(rug);
  const rugBorder=new THREE.Mesh(new THREE.PlaneGeometry(5.42,3.92),mat(0x8d7658,.9));
