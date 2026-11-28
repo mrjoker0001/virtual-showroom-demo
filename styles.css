@@ -18,3 +18,10 @@
 .studio-grid{box-shadow:0 35px 90px #0003}
 .stage-controls{z-index:3}
 @media(max-width:800px){.hero-art{height:330px}.avatar-stage{background-position:center 30%}}
+
+/* Interactive 3D fitting mannequin */
+#avatar3d{position:absolute;inset:65px 0 105px;z-index:2;display:grid;place-items:center;touch-action:pan-y}
+#avatar3d canvas{width:100%;height:100%;display:block}
+#avatar3d~.avatar-figure{display:none}
+.avatar-stage:has(#avatar3d canvas) .avatar-halo{z-index:1}
+@media(max-width:480px){#avatar3d{inset:60px 0 100px}}
