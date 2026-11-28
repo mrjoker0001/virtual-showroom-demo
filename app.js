@@ -340,11 +340,20 @@ function garmentShape(material,kind=0,withHanger=true){
     new THREE.Vector3(side*.445,.47,.112)
    ]);
    g.add(new THREE.Mesh(new THREE.TubeGeometry(sleeveHead,18,.005,6,false),seamMat));
-   const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.075,.073,.085,18,1,true),cuffMat);
-   cuff.position.set(side*.465,.025,.055);cuff.rotation.z=side*-.22;g.add(cuff);
-   const cuffEdge=new THREE.Mesh(new THREE.TorusGeometry(.074,.004,6,24),detailMat);
-   cuffEdge.position.set(side*.465,-.018,.055);cuffEdge.rotation.x=Math.PI/2;g.add(cuffEdge);
-   // A pair of low-contrast elbow folds adds a little fabric tension.
+   // Angle the cuff with the sleeve's natural outward fall so it closes the fabric cleanly.
+   const sleeveAngle=-side*.31;
+   const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.075,.073,.085,24,1,true),cuffMat);
+   cuff.position.set(side*.46,.025,.055);cuff.rotation.z=sleeveAngle;g.add(cuff);
+   const cuffEdge=new THREE.Mesh(new THREE.TorusGeometry(.074,.004,8,28),detailMat);
+   cuffEdge.position.set(side*.46,-.018,.055);cuffEdge.rotation.x=Math.PI/2;cuffEdge.rotation.z=sleeveAngle;g.add(cuffEdge);
+   // Fine sleeve seams and shallow elbow folds add construction detail without a rigid outline.
+   const sleeveSeam=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(side*.34,.43,.125),
+    new THREE.Vector3(side*.385,.29,.137),
+    new THREE.Vector3(side*.425,.15,.132),
+    new THREE.Vector3(side*.46,.045,.112)
+   ]);
+   g.add(new THREE.Mesh(new THREE.TubeGeometry(sleeveSeam,22,.0032,5,false),new THREE.MeshStandardMaterial({color:0xf0e5d4,roughness:.98,transparent:true,opacity:.23})));
    const elbow=new THREE.CatmullRomCurve3([
     new THREE.Vector3(side*.405,.28,.13),
     new THREE.Vector3(side*.44,.23,.132),
