@@ -931,12 +931,26 @@ function renderFittingGarment(){
   }
   seam([[-.48,-1.13,.08],[0,-1.16,.20],[.48,-1.13,.08]],.009,trim);
  }else if(item.category==='bottoms'){
+  // Tailored trouser legs with a gentle taper, separate leg volumes and a clean central rise.
   for(const side of [-1,1]){
-   add(new THREE.CapsuleGeometry(.145,.86,8,18),fabric,[side*.2,-1.12,.105],[1.08,1,.82]);
-   add(new THREE.BoxGeometry(.29,.07,.035),trim,[side*.2,-.62,.205]);
-   seam([[side*.2,-.68,.19],[side*.2,-1.02,.21],[side*.2,-1.5,.19]],.006,trim);
+   const leg=new THREE.Shape();
+   leg.moveTo(side*.055,-.52);leg.lineTo(side*.255,-.52);
+   leg.quadraticCurveTo(side*.27,-.9,side*.255,-1.22);
+   leg.quadraticCurveTo(side*.24,-1.49,side*.225,-1.56);
+   leg.lineTo(side*.075,-1.56);
+   leg.quadraticCurveTo(side*.09,-1.18,side*.105,-.88);
+   leg.closePath();
+   add(new THREE.ExtrudeGeometry(leg,{depth:.11,bevelEnabled:true,bevelSegments:3,bevelSize:.018,bevelThickness:.012}),fabric,[0,0,.13]);
+   seam([[side*.11,-.64,.255],[side*.12,-.98,.255],[side*.15,-1.28,.245],[side*.15,-1.52,.24]],.006,trim);
+   seam([[side*.225,-1.55,.22],[side*.15,-1.57,.24],[side*.075,-1.55,.22]],.008,trim);
+   // Pressed front crease and discreet side pocket.
+   seam([[side*.19,-.72,.255],[side*.2,-1.04,.255],[side*.2,-1.38,.25]],.004,trim);
+   seam([[side*.09,-.61,.25],[side*.16,-.68,.26],[side*.23,-.62,.25]],.006,trim);
   }
-  add(new THREE.BoxGeometry(.47,.12,.25),fabric,[0,-.48,.12]);
+  add(new THREE.BoxGeometry(.47,.12,.23),fabric,[0,-.49,.12]);
+  add(new THREE.BoxGeometry(.49,.075,.035),trim,[0,-.55,.26]);
+  seam([[-.04,-.56,.285],[0,-.69,.285],[.04,-.56,.285]],.006,trim);
+  for(const side of [-1,1])add(new THREE.BoxGeometry(.035,.105,.035),trim,[side*.205,-.49,.265]);
  }else{
   const shirtShape=new THREE.Shape();
   // Curved shoulder slope, shaped side seams and a gently rounded hem follow the torso silhouette.
@@ -977,6 +991,17 @@ function renderFittingGarment(){
    lapel.lineTo(.105,.27);lapel.lineTo(.018,.43);lapel.closePath();
    add(new THREE.ExtrudeGeometry(lapel,{depth:.026,bevelEnabled:true,bevelSegments:3,bevelSize:.009,bevelThickness:.007}),trim,[-.145,0,.307]);
    add(new THREE.ExtrudeGeometry(lapel,{depth:.026,bevelEnabled:true,bevelSegments:3,bevelSize:.009,bevelThickness:.007}),trim,[.145,0,.307],[ -1,1,1]);
+   // Men's formal option: a fitted waistcoat sits visibly beneath the open jacket.
+   if(chosenAvatar==='men'){
+    const vestMat=new THREE.MeshStandardMaterial({color:0x554a3d,roughness:.88,side:THREE.DoubleSide});
+    const vest=new THREE.Shape();
+    vest.moveTo(-.115,.58);vest.lineTo(-.055,.49);vest.lineTo(0,.42);vest.lineTo(.055,.49);vest.lineTo(.115,.58);
+    vest.lineTo(.12,.02);vest.quadraticCurveTo(0,-.09,-.12,.02);vest.closePath();
+    add(new THREE.ExtrudeGeometry(vest,{depth:.014,bevelEnabled:true,bevelSegments:2,bevelSize:.006,bevelThickness:.004}),vestMat,[0,0,.315]);
+    seam([[-.11,.55,-.0],[0,.42,0],[.11,.55,0]],.006,trim);
+    for(const y of [.31,.17,.03])add(new THREE.SphereGeometry(.014,12,10),trim,[.025,y,.345]);
+    seam([[-.12,.02,.34],[0,-.015,.35],[.12,.02,.34]],.006,trim);
+   }
    // Lapel roll and front-edge stitching define the jacket opening.
    seam([[-.12,.67,.342],[-.09,.46,.344],[-.07,.22,.34],[-.08,-.2,.33]],.007,trim);
    seam([[.12,.67,.342],[.09,.46,.344],[.07,.22,.34],[.08,-.2,.33]],.007,trim);
