@@ -30,7 +30,19 @@ function garmentShape(material,kind=0){
  if(kind===1){shape.moveTo(-.34,.72);shape.quadraticCurveTo(-.42,.55,-.28,.28);shape.lineTo(-.19,-.72);shape.quadraticCurveTo(0,-.82,.19,-.72);shape.lineTo(.28,.28);shape.quadraticCurveTo(.42,.55,.34,.72);shape.lineTo(.13,.62);shape.lineTo(0,.5);shape.lineTo(-.13,.62);shape.closePath()}
  else if(kind===2){shape.moveTo(-.38,.72);shape.lineTo(-.17,.62);shape.lineTo(0,.52);shape.lineTo(.17,.62);shape.lineTo(.38,.72);shape.lineTo(.28,.28);shape.lineTo(.24,-.65);shape.lineTo(-.24,-.65);shape.lineTo(-.28,.28);shape.closePath()}
  else {shape.moveTo(-.38,.72);shape.lineTo(-.16,.62);shape.lineTo(0,.52);shape.lineTo(.16,.62);shape.lineTo(.38,.72);shape.lineTo(.29,.22);shape.lineTo(.24,-.72);shape.lineTo(-.24,-.72);shape.lineTo(-.29,.22);shape.closePath()}
- const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape,24),material);mesh.position.z=.035;g.add(mesh);
+ const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape,32),material);mesh.position.z=.035;g.add(mesh);
+ // Tailored details: folded collar, front placket, fine buttons and stitched seams.
+ const detailMat=mat(0xe6d7bd,.7),buttonMat=mat(0xd5c4a2,.32,.25);
+ const collarShape=new THREE.Shape();collarShape.moveTo(-.16,.66);collarShape.lineTo(0,.51);collarShape.lineTo(.16,.66);collarShape.lineTo(.09,.79);collarShape.lineTo(0,.73);collarShape.lineTo(-.09,.79);collarShape.closePath();
+ const collar=new THREE.Mesh(new THREE.ShapeGeometry(collarShape,16),detailMat);collar.position.z=.052;g.add(collar);
+ if(kind!==1){
+  const placket=new THREE.Mesh(new THREE.BoxGeometry(.025,.78,.012),detailMat);placket.position.set(0,.12,.055);g.add(placket);
+  for(let y of [.42,.22,.02,-.18,-.38]){const button=new THREE.Mesh(new THREE.SphereGeometry(.022,10,8),buttonMat);button.position.set(.045,y,.071);g.add(button)}
+ }
+ const seamMat=mat(0xffffff,.9);
+ const seamPoints=[new THREE.Vector3(-.23,.53,.058),new THREE.Vector3(-.2,-.62,.058)];
+ const seamGeo=new THREE.BufferGeometry().setFromPoints(seamPoints);
+ for(const side of [-1,1]){const seam=new THREE.Line(seamGeo, new THREE.LineBasicMaterial({color:0xe8ddca,transparent:true,opacity:.5}));seam.position.x=side*.03;g.add(seam)}
  const sleeveGeo=new THREE.CapsuleGeometry(.085,.43,5,10);
  for(const s of [-1,1]){const sleeve=new THREE.Mesh(sleeveGeo,material);sleeve.position.set(s*.38,.28,0);sleeve.rotation.z=s*-.22;g.add(sleeve)}
  const hanger=new THREE.Group();const wood=mat(0xb99b6b,.55);
@@ -84,7 +96,22 @@ function buildBoutique(){
  // Boutique display tables, folded pieces and a glowing brand wall.
  const tableMat=mat(0x604832,.38,.22);
  for(const x of [-2.65,2.65]){addBox(scene,1.05,.14,1.4,tableMat,[x,.65,-3.55]);for(const dx of [-.42,.42])addBox(scene,.07,.65,.07,brass,[x+dx,.31,-3.55]);}
- const logo=addBox(scene,2.7,.75,.06,panel,[0,4.35,-6.25]);
+ const logo=addBox(scene,3.25,.92,.08,panel,[0,4.28,-6.22]);
+ const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=256;
+ const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#514332';signCtx.fillRect(0,0,1024,256);
+ signCtx.strokeStyle='#c7a875';signCtx.lineWidth=3;signCtx.strokeRect(20,20,984,216);
+ signCtx.fillStyle='#f2e6d1';signCtx.textAlign='center';signCtx.font='56px Georgia';signCtx.fillText('ATELIER',512,118);
+ signCtx.font='16px Arial';signCtx.letterSpacing='8px';signCtx.fillText('THE VIRTUAL FASHION HOUSE',512,166);
+ const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
+ const signFace=new THREE.Mesh(new THREE.PlaneGeometry(3.08,.76),new THREE.MeshBasicMaterial({map:signTexture}));
+ signFace.position.set(0,4.28,-6.165);scene.add(signFace);
+ // Layered stone-look floor insets and a soft central rug define the presentation zone.
+ const rug=new THREE.Mesh(new THREE.PlaneGeometry(5.6,4.1),mat(0xb6a487,.92));
+ rug.rotation.x=-Math.PI/2;rug.position.set(0,-.035,.1);scene.add(rug);
+ const rugBorder=new THREE.Mesh(new THREE.PlaneGeometry(5.42,3.92),mat(0x8d7658,.9));
+ rugBorder.rotation.x=-Math.PI/2;rugBorder.position.set(0,-.025,.1);scene.add(rugBorder);
+ const rugInset=new THREE.Mesh(new THREE.PlaneGeometry(5.22,3.72),mat(0xbeb096,.95));
+ rugInset.rotation.x=-Math.PI/2;rugInset.position.set(0,-.014,.1);scene.add(rugInset);
  const glow=new THREE.PointLight(0xd7bd8a,12,6);glow.position.set(0,4.2,-5.5);scene.add(glow);
  raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
  const canvas=renderer.domElement;
