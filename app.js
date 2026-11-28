@@ -473,6 +473,7 @@ function buildBoutique(){
   g.position.set(x+(x<0?.1:-.1)+sideOffset,1.48+(slot%2===0?.012:-.012),z);
   g.scale.set(.78,.78,.78);g.userData.baseScale=.78;g.userData.product=idx;
   g.userData.baseRotation=(slot%2===0?-.018:.018);
+  g.userData.baseY=g.position.y;g.userData.baseZ=g.position.z;
   g.userData.swayOffset=slot*.83+(x<0?0:2.4);
   g.userData.swayStrength=.012+(slot%3)*.002;
   g.traverse(o=>{if(o.isMesh)o.userData.product=idx});scene.add(g);railItems.push(g);
@@ -658,7 +659,7 @@ function tickWalk(){if(!walkMode)return;const f=new THREE.Vector3(Math.sin(walkY
 function resize(){if(!renderer||!host.clientWidth)return;camera.aspect=host.clientWidth/Math.max(1,host.clientHeight);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)}
 function dressMannequin(index){if(!mannequinCloth||!boutiqueMannequin)return;if(mannequinCloth.parent)mannequinCloth.parent.remove(mannequinCloth);mannequinCloth=garmentShape(garmentColors[index],index,false);if(realMannequin){mannequinCloth.position.set(0,1.02,.23);mannequinCloth.scale.set(1.08,1.12,1);realMannequin.add(mannequinCloth)}else{mannequinCloth.position.set(0,1.78,.27);mannequinCloth.scale.set(1.22,1.35,1);boutiqueMannequin.add(mannequinCloth)}}
 function highlightRail(){railItems.forEach((g,i)=>{const base=g.userData.baseScale||.78;const selected=(g.userData.product===active);const scale=selected?base*1.08:base;g.scale.set(scale,scale,scale)})}
-function animate(){requestAnimationFrame(animate);tickWalk();updateCamera();const t=performance.now()*.001;railItems.forEach((g,i)=>{if(g.userData.swayOffset!==undefined){const phase=t*.82+g.userData.swayOffset,strength=g.userData.swayStrength||.014;g.rotation.x=g.userData.baseRotation+Math.sin(phase)*strength;g.rotation.z=Math.sin(phase*.72+.6)*strength*.62}});if(productSpin){const display=realMannequin||boutiqueMannequin;if(display)display.rotation.y+=.008}if(renderer&&scene&&camera)renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);tickWalk();updateCamera();const t=performance.now()*.001;railItems.forEach((g,i)=>{if(g.userData.swayOffset!==undefined){const phase=t*.82+g.userData.swayOffset,strength=g.userData.swayStrength||.014;g.rotation.x=g.userData.baseRotation+Math.sin(phase)*strength;g.rotation.z=Math.sin(phase*.72+.6)*strength*.62;g.rotation.y=Math.sin(phase*.54+1.1)*strength*.42;g.position.y=g.userData.baseY+Math.sin(phase*1.08)*.004;g.position.z=g.userData.baseZ+Math.sin(phase*.68+.4)*.006}});if(productSpin){const display=realMannequin||boutiqueMannequin;if(display)display.rotation.y+=.008}if(renderer&&scene&&camera)renderer.render(scene,camera)}
 $('prev').addEventListener('click',()=>{active=(active+products.length-1)%products.length;renderProduct();highlightRail()});
 $('next').addEventListener('click',()=>{active=(active+1)%products.length;renderProduct();highlightRail()});
 renderProduct();
