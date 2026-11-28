@@ -282,6 +282,51 @@ function buildBoutique(){
  const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
  const signFace=new THREE.Mesh(new THREE.PlaneGeometry(3.08,.76),new THREE.MeshBasicMaterial({map:signTexture}));
  signFace.position.set(0,4.28,-6.165);scene.add(signFace);
+ // Arrival sequence: a discreet concierge desk and a brass-framed boutique threshold.
+ // The reception stays to the left so the central runway and first-person route remain open.
+ const receptionX=-5.12,receptionZ=4.18;
+ const reception=new THREE.Group();reception.position.set(receptionX,0,receptionZ);scene.add(reception);
+ addBox(reception,2.62,.78,.82,walnut,[0,.48,0]);
+ addBox(reception,2.66,.64,.12,tableMat,[0,.49,.43]);
+ addBox(reception,2.72,.075,.9,mat(0xe4d9c8,.26,.16),[0,.91,0]);
+ addBox(reception,2.72,.035,.92,brass,[0,.855,0]);
+ addBox(reception,2.5,.035,.018,brass,[0,.22,.502]);
+ addBox(reception,.035,.48,.018,brass,[-1.18,.49,.502]);
+ addBox(reception,.035,.48,.018,brass,[1.18,.49,.502]);
+ // A softly illuminated Atelier nameplate anchors the concierge frontage.
+ const receptionCanvas=document.createElement('canvas');receptionCanvas.width=768;receptionCanvas.height=192;
+ const receptionCtx=receptionCanvas.getContext('2d');
+ receptionCtx.fillStyle='#4b3829';receptionCtx.fillRect(0,0,768,192);
+ receptionCtx.strokeStyle='#c8aa78';receptionCtx.lineWidth=3;receptionCtx.strokeRect(12,12,744,168);
+ receptionCtx.fillStyle='#f4e8d5';receptionCtx.textAlign='center';receptionCtx.font='54px Georgia';receptionCtx.fillText('ATELIER',384,91);
+ receptionCtx.fillStyle='#d7c19d';receptionCtx.font='17px Arial';receptionCtx.fillText('WELCOME',384,132);
+ const receptionTexture=new THREE.CanvasTexture(receptionCanvas);receptionTexture.colorSpace=THREE.SRGBColorSpace;
+ const receptionSign=new THREE.Mesh(new THREE.PlaneGeometry(1.22,.305),new THREE.MeshBasicMaterial({map:receptionTexture}));
+ receptionSign.position.set(0,.53,.502);reception.add(receptionSign);
+ // Concierge details: a slim tablet and a sculptural ceramic vessel.
+ const tablet=addBox(reception,.34,.22,.025,mat(0x252b29,.28,.35),[.78,1.045,-.08]);tablet.rotation.x=-.12;
+ addBox(reception,.29,.17,.008,mat(0xc8b99e,.38,.12),[.78,1.16,-.064]);
+ const vessel=new THREE.Mesh(new THREE.CylinderGeometry(.105,.16,.34,24),mat(0xd8cbb8,.32,.08));
+ vessel.position.set(-.91,1.11,-.1);vessel.castShadow=true;reception.add(vessel);
+ for(let i=0;i<5;i++){
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.009,.014,.48,8),mat(0x58634c,.9));
+  stem.position.set(-.91+(i-2)*.055,1.48,-.1);stem.rotation.z=(i-2)*.12;reception.add(stem);
+  const leaf=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),mat(0x697557,.88));
+  leaf.scale.set(.55,1.35,.42);leaf.position.set(-.91+(i-2)*.075,1.66+(i%2)*.08,-.1);leaf.rotation.z=(i-2)*.32;reception.add(leaf);
+ }
+ const receptionGlow=new THREE.PointLight(0xffd9ad,1.1,3.2);receptionGlow.position.set(0,.82,.9);reception.add(receptionGlow);
+ // Brass portal marks the entrance without closing off the open showroom frontage.
+ for(const x of [-2.25,2.25]){
+  addBox(scene,.075,3.72,.09,brass,[x,1.82,5.88]);
+  addBox(scene,.19,.055,.16,walnut,[x,3.72,5.88]);
+ }
+ addBox(scene,4.58,.085,.11,walnut,[0,3.72,5.88]);
+ addBox(scene,4.42,.025,.125,brass,[0,3.665,5.88]);
+ // A restrained stone welcome strip sits just inside the threshold.
+ const welcomeMat=new THREE.Mesh(new THREE.PlaneGeometry(3.55,.82),mat(0x9b876d,.92));
+ welcomeMat.rotation.x=-Math.PI/2;welcomeMat.position.set(0,-.038,5.22);scene.add(welcomeMat);
+ const welcomeInset=new THREE.Mesh(new THREE.PlaneGeometry(3.39,.66),mat(0xb8a58a,.94));
+ welcomeInset.rotation.x=-Math.PI/2;welcomeInset.position.set(0,-.029,5.22);scene.add(welcomeInset);
  // Layered stone-look floor insets and a soft central rug define the presentation zone.
  const rug=new THREE.Mesh(new THREE.PlaneGeometry(5.6,4.1),mat(0xb6a487,.92));
  rug.rotation.x=-Math.PI/2;rug.position.set(0,-.035,.1);scene.add(rug);
