@@ -7,7 +7,7 @@ const products=[
  {name:'The Modern Suit',category:'MENSWEAR / TAILORING',ref:'AT-003',price:'PKR 29,800',desc:'A clean contemporary suit made for a confident entrance.',color:0x343d43,swatch:'linear-gradient(120deg,#202a30,#68727a 55%,#30383c)'},
  {name:'The Junior Set',category:'KIDS / EVERYDAY',ref:'AT-004',price:'PKR 8,200',desc:'A playful, comfortable two-piece look for little explorers.',color:0x9a9b83,swatch:'linear-gradient(120deg,#777d60,#c4c49c 55%,#555c45)'}
 ];
-let active=0;
+let active=0,productSpin=false;
 const $=id=>document.getElementById(id);
 function renderProduct(){
  const p=products[active];
@@ -222,10 +222,13 @@ function tickWalk(){if(!walkMode)return;const f=new THREE.Vector3(Math.sin(walkY
 function resize(){if(!renderer||!host.clientWidth)return;camera.aspect=host.clientWidth/Math.max(1,host.clientHeight);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)}
 function dressMannequin(index){if(!mannequinCloth||!boutiqueMannequin)return;if(mannequinCloth.parent)mannequinCloth.parent.remove(mannequinCloth);mannequinCloth=garmentShape(garmentColors[index],index);if(realMannequin){mannequinCloth.position.set(0,1.02,.23);mannequinCloth.scale.set(1.08,1.12,1);realMannequin.add(mannequinCloth)}else{mannequinCloth.position.set(0,1.78,.27);mannequinCloth.scale.set(1.22,1.35,1);boutiqueMannequin.add(mannequinCloth)}}
 function highlightRail(){railItems.forEach((g,i)=>{const base=g.userData.baseScale||.78;const selected=(g.userData.product===active);const scale=selected?base*1.08:base;g.scale.set(scale,scale,scale)})}
-function animate(){requestAnimationFrame(animate);tickWalk();updateCamera();const t=performance.now()*.001;railItems.forEach((g,i)=>{if(g.userData.swayOffset!==undefined)g.rotation.x=g.userData.baseRotation+Math.sin(t*1.15+g.userData.swayOffset)*.018});if(renderer&&scene&&camera)renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);tickWalk();updateCamera();const t=performance.now()*.001;railItems.forEach((g,i)=>{if(g.userData.swayOffset!==undefined)g.rotation.x=g.userData.baseRotation+Math.sin(t*1.15+g.userData.swayOffset)*.018});if(productSpin){const display=realMannequin||boutiqueMannequin;if(display)display.rotation.y+=.008}if(renderer&&scene&&camera)renderer.render(scene,camera)}
 $('prev').addEventListener('click',()=>{active=(active+products.length-1)%products.length;renderProduct();highlightRail()});
 $('next').addEventListener('click',()=>{active=(active+1)%products.length;renderProduct();highlightRail()});
 renderProduct();
+const inspectButton=document.createElement('button');inspectButton.type='button';inspectButton.id='inspect360';inspectButton.className='outline-btn';inspectButton.textContent='360° VIEW';inspectButton.setAttribute('aria-pressed','false');inspectButton.title='Rotate the selected outfit on the center mannequin';
+$('prev').parentElement.insertBefore(inspectButton,$('enquire'));
+inspectButton.addEventListener('click',()=>{productSpin=!productSpin;inspectButton.classList.toggle('active',productSpin);inspectButton.textContent=productSpin?'PAUSE 360°':'360° VIEW';inspectButton.setAttribute('aria-pressed',String(productSpin))});
 try{buildBoutique()}catch(error){console.error('3D boutique could not start:',error);if(host)host.innerHTML='<div style="padding:2rem;color:#e9e5d9">The 3D showroom needs WebGL and an internet connection. Please try a modern browser.</div>'}
 
 // Fashion studio prototype interactions. Face photo stays local to this browser preview.
