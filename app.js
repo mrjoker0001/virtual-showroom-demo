@@ -849,7 +849,7 @@ function buildFittingMannequin(){
  const darkMat=new THREE.MeshStandardMaterial({color:0x343c34,roughness:.9});
  const add=(geo,mat,pos,scale,rot,region=null)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);if(scale)m.scale.set(...scale);if(rot)m.rotation.set(...rot);m.castShadow=true;if(region){m.userData.fitRegion=region;m.userData.fitBasePosition=m.position.clone();m.userData.fitBaseScale=m.scale.clone()}fittingModel.add(m);return m};
  // Head, neck and softly shaped torso.
- add(new THREE.SphereGeometry(.34,40,32),skinMat,[0,1.35,0],[.82,1.12,.82]);
+ add(new THREE.SphereGeometry(.34,40,32),skinMat,[0,1.35,0],[.82,1.12,.82],null,'head');
  // Curved front-hemisphere patch lets the uploaded portrait follow the mannequin head instead of floating as a flat card.
  const faceMat=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide});
  const faceGeo=new THREE.SphereGeometry(.344,48,32,0,Math.PI,.34,1.35);
@@ -869,9 +869,9 @@ function buildFittingMannequin(){
    add(new THREE.CapsuleGeometry(.105,.34,10,20),clothMat,[side*.53,.43,.005],[1,1,1],[0,0,side*-.17],'arm');
    add(new THREE.SphereGeometry(.105,24,20),clothMat,[side*.60,.20,.012],[1,1,1],null,'arm');
    add(new THREE.CapsuleGeometry(.092,.34,10,20),clothMat,[side*.65,-.045,.025],[1,1,1],[0,0,side*-.045],'arm');
-   add(new THREE.SphereGeometry(.105,24,20),skinMat,[side*.67,-.32,.035],[.82,1.12,.78]);
-   add(new THREE.CapsuleGeometry(.135,.88,8,18),darkMat,[side*.2,-1.12,0],[1,1,1]);
-   add(new THREE.SphereGeometry(.16,20,16),darkMat,[side*.2,-1.62,.08],[1,.48,1.45]);
+   add(new THREE.SphereGeometry(.105,24,20),skinMat,[side*.67,-.32,.035],[.82,1.12,.78],null,'hand');
+   add(new THREE.CapsuleGeometry(.135,.88,8,18),darkMat,[side*.2,-1.12,0],[1,1,1],null,'leg');
+   add(new THREE.SphereGeometry(.16,20,16),darkMat,[side*.2,-1.62,.08],[1,.48,1.45],null,'foot');
  }
  // A subtle plinth shadow and neck detail.
  const collar=add(new THREE.TorusGeometry(.17,.035,12,32),clothMat,[0,.88,0]);collar.rotation.x=Math.PI/2;
@@ -1010,13 +1010,25 @@ function renderFittingGarment(){
    for(let y of [.42,.18,-.06])add(new THREE.SphereGeometry(.018,12,10),trim,[.025,y,.33]);
   }
  }
+ // Kid-specific finishing details keep the collection distinct from scaled adult garments.
+ if(chosenAvatar==='kids'){
+  if(item.category==='tops'||item.category==='outerwear'){
+   add(new THREE.BoxGeometry(.15,.12,.025),trim,[-.16,.39,.315]);
+   seam([[-.25,-.18,.30],[0,-.20,.31],[.25,-.18,.30]],.009,trim);
+  }else if(item.category==='dresses'){
+   add(new THREE.TorusGeometry(.245,.012,8,48),trim,[0,-.58,.012]);
+   add(new THREE.SphereGeometry(.035,16,12),trim,[0,.46,.31]);
+  }else if(item.category==='bottoms'){
+   for(const side of [-1,1])add(new THREE.BoxGeometry(.10,.075,.025),trim,[side*.17,-.78,.27]);
+  }
+ }
 }
 function updateFittingAvatar(){
  if(!fittingModel)return;
  const profiles={
-  women:{height:1,torso:[1.025,1,1],shoulder:[.94,1,1],armX:.96,garmentX:1.0},
-  men:{height:1.05,torso:[1.08,1.015,1],shoulder:[1.12,1,1],armX:1.07,garmentX:1.08},
-  kids:{height:.78,torso:[.91,.96,.92],shoulder:[.9,.94,.92],armX:.88,garmentX:.91}
+  women:{height:1,torso:[1.025,1,1],shoulder:[.94,1,1],armX:.96,armY:1,head:[1,1,1],legY:1,footY:1,hand:[1,1,1],garmentX:1.0,garmentY:1},
+  men:{height:1.05,torso:[1.08,1.015,1],shoulder:[1.12,1,1],armX:1.07,armY:1,head:[1,1,1],legY:1,footY:1,hand:[1,1,1],garmentX:1.08,garmentY:1},
+  kids:{height:.78,torso:[.91,.96,.92],shoulder:[.9,.94,.92],armX:.88,armY:.9,head:[1.12,1.12,1.12],legY:.82,footY:.9,hand:[1.02,1.02,1.02],garmentX:.91,garmentY:.91}
  };
  const profile=profiles[chosenAvatar]||profiles.women;
  fittingModel.scale.setScalar(profile.height);
@@ -1024,11 +1036,17 @@ function updateFittingAvatar(){
   const region=object.userData?.fitRegion,base=object.userData?.fitBasePosition,baseScale=object.userData?.fitBaseScale;
   if(!region||!base||!baseScale)return;
   object.position.copy(base);object.scale.copy(baseScale);
-  if(region==='torso')object.scale.set(baseScale.x*profile.torso[0],baseScale.y*profile.torso[1],baseScale.z*profile.torso[2]);
+  if(region==='head')object.scale.set(baseScale.x*profile.head[0],baseScale.y*profile.head[1],baseScale.z*profile.head[2]);
+   if(region==='hand')object.scale.set(baseScale.x*profile.hand[0],baseScale.y*profile.hand[1],baseScale.z*profile.hand[2]);
+   if(region==='leg')object.scale.y=baseScale.y*profile.legY;
+   if(region==='foot')object.scale.y=baseScale.y*profile.footY;
+   if(region==='torso')object.scale.set(baseScale.x*profile.torso[0],baseScale.y*profile.torso[1],baseScale.z*profile.torso[2]);
   if(region==='shoulder')object.scale.set(baseScale.x*profile.shoulder[0],baseScale.y*profile.shoulder[1],baseScale.z*profile.shoulder[2]);
-  if(region==='arm')object.position.x=base.x*profile.armX;
+  if(region==='arm'){object.position.x=base.x*profile.armX;object.scale.y=baseScale.y*profile.armY;}
+   if(region==='leg')object.position.y=base.y+(profile.legY-1)*.22;
+   if(region==='foot')object.position.y=base.y+(profile.footY-1)*.12;
  });
- fittingGarmentGroup.scale.set(profile.garmentX,1,1);
+ fittingGarmentGroup.scale.set(profile.garmentX,profile.garmentY,1);
  fittingShirt.color.set(chosenColor);
  fittingModel.rotation.y=0;fitTurn=0;
  renderFittingGarment();
