@@ -73,7 +73,20 @@ function garmentShape(material,kind=0,withHanger=true){
  if(kind===1){shape.moveTo(-.34,.72);shape.quadraticCurveTo(-.42,.55,-.28,.28);shape.lineTo(-.19,-.72);shape.quadraticCurveTo(0,-.82,.19,-.72);shape.lineTo(.28,.28);shape.quadraticCurveTo(.42,.55,.34,.72);shape.lineTo(.13,.62);shape.lineTo(0,.5);shape.lineTo(-.13,.62);shape.closePath()}
  else if(kind===2){shape.moveTo(-.38,.72);shape.lineTo(-.17,.62);shape.lineTo(0,.52);shape.lineTo(.17,.62);shape.lineTo(.38,.72);shape.lineTo(.28,.28);shape.lineTo(.24,-.65);shape.lineTo(-.24,-.65);shape.lineTo(-.28,.28);shape.closePath()}
  else {shape.moveTo(-.38,.72);shape.lineTo(-.16,.62);shape.lineTo(0,.52);shape.lineTo(.16,.62);shape.lineTo(.38,.72);shape.lineTo(.29,.22);shape.lineTo(.24,-.72);shape.lineTo(-.24,-.72);shape.lineTo(-.29,.22);shape.closePath()}
- const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.085,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.018,bevelThickness:.012,curveSegments:16}),material);mesh.position.z=-.035;g.add(mesh);
+ const panelGeometry=new THREE.ExtrudeGeometry(shape,{depth:.085,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.018,bevelThickness:.012,curveSegments:20});
+ // Gently bow the front panel outward and let the lower fabric fall in a soft vertical wave.
+ // This adds real geometric volume rather than relying on painted highlights alone.
+ const panelPositions=panelGeometry.attributes.position;
+ for(let i=0;i<panelPositions.count;i++){
+  const x=panelPositions.getX(i),y=panelPositions.getY(i),z=panelPositions.getZ(i);
+  const width=kind===1?.36:.4;
+  const across=Math.max(0,1-Math.pow(x/width,2));
+  const fullness=.105*across;
+  const drape=.012*Math.sin((y+.78)*7.5+Math.abs(x)*3)*across;
+  panelPositions.setZ(i,z+fullness+drape);
+ }
+ panelPositions.needsUpdate=true;panelGeometry.computeVertexNormals();
+ const mesh=new THREE.Mesh(panelGeometry,material);mesh.position.z=-.035;g.add(mesh);
  // Tailored details: folded collar, front placket, fine buttons and stitched seams.
  const detailMat=mat(0xe6d7bd,.7),buttonMat=mat(0xd5c4a2,.32,.25);
  const collarShape=new THREE.Shape();collarShape.moveTo(-.16,.66);collarShape.lineTo(0,.51);collarShape.lineTo(.16,.66);collarShape.lineTo(.09,.79);collarShape.lineTo(0,.73);collarShape.lineTo(-.09,.79);collarShape.closePath();
