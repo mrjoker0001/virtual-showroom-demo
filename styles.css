@@ -26,3 +26,36 @@
 .hero-art .art-orbit,.hero-art .art-sun,.hero-art .art-pillar,.hero-art .art-floor{display:none}
 .hero-art .art-caption{z-index:1;bottom:24px;left:25px;right:25px;color:#fffaf0;text-shadow:0 2px 12px #000b;font-size:9px;letter-spacing:.22em}
 @media(max-width:700px){.hero-art{background-position:center;background-size:cover;border-width:5px}}
+
+
+/* Immersive full-bleed showroom entrance */
+.hero{
+  min-height:min(820px,calc(100svh - 78px));
+  display:flex;align-items:center;
+  padding:clamp(72px,10vw,142px) 9vw;
+  background:
+    linear-gradient(90deg,rgba(24,20,15,.82) 0%,rgba(24,20,15,.62) 39%,rgba(24,20,15,.12) 76%,rgba(24,20,15,.08) 100%),
+    linear-gradient(0deg,rgba(24,20,15,.35),transparent 45%),
+    url("https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=2400&q=90") center 52%/cover no-repeat;
+}
+.hero-copy{max-width:650px}
+.hero .eyebrow{color:#e4c99b}
+.hero h1{color:#fffaf0;text-shadow:0 4px 26px #0005}
+.hero h1 em{color:#e3c18a}
+.hero .intro{color:#f0e8dc;max-width:470px;text-shadow:0 2px 10px #0005}
+.hero .primary-btn{background:#b18d5b;border-color:#c5a779;color:#fffaf2}
+.hero .primary-btn:hover{background:#8c6b42;border-color:#8c6b42}
+.hero .hero-note{color:#f1e4cf}
+.hero .note-line{background:#e3c18a}
+.hero-art{display:none}
+.hero-index{color:#f0d5a5;right:6vw;bottom:28px}
+@media(max-width:900px){
+ .hero{min-height:690px;padding:90px 7vw;background-position:58% center}
+ .hero-copy{max-width:600px}
+}
+@media(max-width:700px){
+ .hero{min-height:calc(88svh - 68px);padding:76px 6vw 90px;background-position:58% center}
+ .hero h1{font-size:clamp(56px,13vw,82px)}
+ .hero .intro{max-width:340px}
+ .hero-index{bottom:20px}
+}
