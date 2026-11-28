@@ -70,9 +70,32 @@ function addBox(parent,w,h,d,material,pos){const m=new THREE.Mesh(new THREE.BoxG
 function garmentShape(material,kind=0,withHanger=true){
  const g=new THREE.Group();
  const shape=new THREE.Shape();
- if(kind===1){shape.moveTo(-.34,.72);shape.quadraticCurveTo(-.42,.55,-.28,.28);shape.lineTo(-.19,-.72);shape.quadraticCurveTo(0,-.82,.19,-.72);shape.lineTo(.28,.28);shape.quadraticCurveTo(.42,.55,.34,.72);shape.lineTo(.13,.62);shape.lineTo(0,.5);shape.lineTo(-.13,.62);shape.closePath()}
- else if(kind===2){shape.moveTo(-.38,.72);shape.lineTo(-.17,.62);shape.lineTo(0,.52);shape.lineTo(.17,.62);shape.lineTo(.38,.72);shape.lineTo(.28,.28);shape.lineTo(.24,-.65);shape.lineTo(-.24,-.65);shape.lineTo(-.28,.28);shape.closePath()}
- else {shape.moveTo(-.38,.72);shape.lineTo(-.16,.62);shape.lineTo(0,.52);shape.lineTo(.16,.62);shape.lineTo(.38,.72);shape.lineTo(.29,.22);shape.lineTo(.24,-.72);shape.lineTo(-.24,-.72);shape.lineTo(-.29,.22);shape.closePath()}
+ if(kind===1){
+  // Fluid evening-dress outline: narrow bodice, gathered waist and a softly opening skirt.
+  shape.moveTo(-.31,.73);shape.quadraticCurveTo(-.37,.62,-.29,.43);
+  shape.quadraticCurveTo(-.25,.27,-.19,.12);shape.quadraticCurveTo(-.23,-.25,-.31,-.68);
+  shape.quadraticCurveTo(0,-.83,.31,-.68);shape.quadraticCurveTo(.23,-.25,.19,.12);
+  shape.quadraticCurveTo(.25,.27,.29,.43);shape.quadraticCurveTo(.37,.62,.31,.73);
+  shape.quadraticCurveTo(.16,.67,0,.55);shape.quadraticCurveTo(-.16,.67,-.31,.73);shape.closePath();
+ }else{
+  // Rounded shoulder slope, shaped armholes, a gentle waist and a softly weighted hem.
+  const shoulder=kind===2?.37:.38,waist=kind===2?.255:.245,hem=kind===2?.255:.245;
+  const hemY=kind===2?-.65:-.72;
+  shape.moveTo(-shoulder,.70);
+  shape.quadraticCurveTo(-.29,.68,-.16,.59);
+  shape.quadraticCurveTo(-.055,.51,0,.51);
+  shape.quadraticCurveTo(.055,.51,.16,.59);
+  shape.quadraticCurveTo(.29,.68,shoulder,.70);
+  shape.quadraticCurveTo(.34,.42,.285,.22);
+  shape.quadraticCurveTo(.265,.06,waist,.015);
+  shape.quadraticCurveTo(.255,-.24,hem,-.43);
+  shape.quadraticCurveTo(hem+.012,hemY-.035,0,hemY);
+  shape.quadraticCurveTo(-hem-.012,hemY-.035,-hem,-.43);
+  shape.quadraticCurveTo(-.255,-.24,-waist,.015);
+  shape.quadraticCurveTo(-.265,.06,-.285,.22);
+  shape.quadraticCurveTo(-.34,.42,-shoulder,.70);
+  shape.closePath();
+ }
  const panelGeometry=new THREE.ExtrudeGeometry(shape,{depth:.085,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.018,bevelThickness:.012,curveSegments:20});
  // Gently bow the front panel outward and let the lower fabric fall in a soft vertical wave.
  // This adds real geometric volume rather than relying on painted highlights alone.
@@ -87,6 +110,37 @@ function garmentShape(material,kind=0,withHanger=true){
  }
  panelPositions.needsUpdate=true;panelGeometry.computeVertexNormals();
  const mesh=new THREE.Mesh(panelGeometry,material);mesh.position.z=-.035;g.add(mesh);
+ // A subdivided cloth face creates continuous rounded fullness and vertical hanging folds.
+ // Unlike a single extruded board, this surface changes shape gradually from shoulder to hem.
+ const clothRows=24,clothCols=18,clothPositions=[],clothUvs=[],clothIndices=[];
+ const clothTop=.69,clothBottom=kind===1?-.77:kind===2?-.69:-.76;
+ const widthAt=t=>{
+  if(kind===1)return .245+.075*t+.018*Math.sin(t*Math.PI);
+  const shoulder=.34,waist=kind===2?.235:.225,hem=kind===2?.245:.245;
+  if(t<.32)return shoulder-(shoulder-waist)*(t/.32);
+  return waist+(hem-waist)*((t-.32)/.68);
+ };
+ for(let row=0;row<=clothRows;row++){
+  const t=row/clothRows,y=clothTop+(clothBottom-clothTop)*t,w=widthAt(t);
+  for(let col=0;col<=clothCols;col++){
+   const u=col/clothCols,x=(u*2-1)*w;
+   const edgeFade=Math.sin(u*Math.PI);
+   const chestFullness=.082*edgeFade;
+   const softPleats=(.009*Math.sin(u*Math.PI*7+t*2.2)+.005*Math.sin(u*Math.PI*11-t*1.6))*edgeFade;
+   const hemRipple=t>.72?.009*Math.sin(u*Math.PI*6+t*5)*((t-.72)/.28):0;
+   clothPositions.push(x,y,.045+chestFullness+softPleats+hemRipple);
+   clothUvs.push(u,t);
+  }
+ }
+ for(let row=0;row<clothRows;row++)for(let col=0;col<clothCols;col++){
+  const a=row*(clothCols+1)+col,b=a+1,c=a+clothCols+1,d=c+1;
+  clothIndices.push(a,c,b,b,c,d);
+ }
+ const clothGeometry=new THREE.BufferGeometry();
+ clothGeometry.setAttribute('position',new THREE.Float32BufferAttribute(clothPositions,3));
+ clothGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(clothUvs,2));
+ clothGeometry.setIndex(clothIndices);clothGeometry.computeVertexNormals();
+ const clothFace=new THREE.Mesh(clothGeometry,material);clothFace.castShadow=true;clothFace.receiveShadow=true;g.add(clothFace);
  // Curved side gussets connect the front and back faces, giving the garment a readable side profile.
  // The softly convex cross-section adds real thickness instead of a paper-thin extruded silhouette.
  const gussetMaterial=material;
