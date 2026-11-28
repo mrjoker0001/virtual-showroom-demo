@@ -902,13 +902,34 @@ function renderFittingGarment(){
  };
  // Raised, bevelled fabric gives the selected piece visible thickness and catches the studio lights.
  if(item.category==='dresses'){
-  add(new THREE.CylinderGeometry(.245,.49,.98,48,12,true),fabric,[0,-.68,.015],[1,1,.72]);
-  add(new THREE.TorusGeometry(.255,.018,8,48),trim,[0,-.22,.015]);
-  for(let i=-3;i<=3;i++){
-   const x=i*.052;
-   seam([[x*.55,-.25,.205],[x*.78,-.57,.22],[x,-.92,.245],[x*1.42,-1.16,.24]],.006,fabric);
+  // Fitted bodice: shaped shoulders, a defined waist and a softly curved neckline.
+  const bodice=new THREE.Shape();
+  bodice.moveTo(-.27,.78);
+  bodice.quadraticCurveTo(-.18,.86,-.105,.82);
+  bodice.quadraticCurveTo(0,.77,.105,.82);
+  bodice.quadraticCurveTo(.18,.86,.27,.78);
+  bodice.bezierCurveTo(.25,.52,.205,.23,.17,-.12);
+  bodice.quadraticCurveTo(0,-.19,-.17,-.12);
+  bodice.bezierCurveTo(-.205,.23,-.25,.52,-.27,.78);
+  add(new THREE.ExtrudeGeometry(bodice,{depth:.065,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.018,bevelThickness:.012}),fabric,[0,0,.225]);
+  // A radial skirt profile creates a real waist-to-hem flare instead of a straight cone.
+  const skirtProfile=[
+   new THREE.Vector2(.49,-.62),new THREE.Vector2(.475,-.54),
+   new THREE.Vector2(.425,-.39),new THREE.Vector2(.345,-.23),
+   new THREE.Vector2(.275,-.08),new THREE.Vector2(.245,.08)
+  ];
+  add(new THREE.LatheGeometry(skirtProfile,64),fabric,[0,-.57,0],[1,1,.78]);
+  add(new THREE.TorusGeometry(.252,.018,10,56),trim,[0,-.67,.01]);
+  // Narrow shoulder straps and a curved neckline finish the upper edge.
+  seam([[-.205,.78,.255],[-.19,.88,.25],[-.12,.91,.25]],.018,fabric);
+  seam([[.205,.78,.255],[.19,.88,.25],[.12,.91,.25]],.018,fabric);
+  seam([[-.12,.82,.292],[0,.77,.30],[.12,.82,.292]],.009,trim);
+  // Vertical princess seams taper into the waist before following the skirt flare.
+  for(const side of [-1,1]){
+   seam([[side*.105,.68,.294],[side*.13,.35,.296],[side*.15,.02,.29],[side*.19,-.28,.27],[side*.31,-.7,.24],[side*.43,-1.12,.20]],.006,trim);
+   seam([[side*.18,-.17,.285],[side*.27,-.42,.27],[side*.37,-.72,.24],[side*.47,-1.12,.18]],.005,fabric);
   }
-  seam([[-.23,-1.17,.13],[0,-1.19,.25],[.23,-1.17,.13]],.009,trim);
+  seam([[-.48,-1.13,.08],[0,-1.16,.20],[.48,-1.13,.08]],.009,trim);
  }else if(item.category==='bottoms'){
   for(const side of [-1,1]){
    add(new THREE.CapsuleGeometry(.145,.86,8,18),fabric,[side*.2,-1.12,.105],[1.08,1,.82]);
@@ -945,10 +966,21 @@ function renderFittingGarment(){
    seam([[side*.12,.3,.305],[side*.18,.08,.306],[side*.2,-.17,.3]],.005,fabric);
   }
   if(item.category==='outerwear'){
-   const lapel=new THREE.Shape();lapel.moveTo(0,.76);lapel.lineTo(.18,.68);lapel.lineTo(.08,.3);lapel.lineTo(.015,.43);lapel.closePath();
-   add(new THREE.ExtrudeGeometry(lapel,{depth:.018,bevelEnabled:true,bevelSegments:2,bevelSize:.008,bevelThickness:.006}),trim,[-.12,0,.302]);
-   add(new THREE.ExtrudeGeometry(lapel,{depth:.018,bevelEnabled:true,bevelSegments:2,bevelSize:.008,bevelThickness:.006}),trim,[.12,0,.302],[ -1,1,1]);
-   for(let y of [.45,.22,-.01])add(new THREE.SphereGeometry(.025,12,10),trim,[.035,y,.33]);
+   // A recessed centre opening and two shaped front facings give the jacket a layered open-front read.
+   const facingMat=new THREE.MeshStandardMaterial({color:0x4a4035,roughness:.9,side:THREE.DoubleSide});
+   const opening=new THREE.Shape();
+   opening.moveTo(-.075,.66);opening.quadraticCurveTo(0,.58,.075,.66);
+   opening.lineTo(.065,-.2);opening.quadraticCurveTo(0,-.24,-.065,-.2);opening.closePath();
+   add(new THREE.ExtrudeGeometry(opening,{depth:.012,bevelEnabled:true,bevelSegments:2,bevelSize:.004,bevelThickness:.004}),facingMat,[0,0,.297]);
+   const lapel=new THREE.Shape();
+   lapel.moveTo(0,.79);lapel.quadraticCurveTo(.13,.74,.235,.66);
+   lapel.lineTo(.105,.27);lapel.lineTo(.018,.43);lapel.closePath();
+   add(new THREE.ExtrudeGeometry(lapel,{depth:.026,bevelEnabled:true,bevelSegments:3,bevelSize:.009,bevelThickness:.007}),trim,[-.145,0,.307]);
+   add(new THREE.ExtrudeGeometry(lapel,{depth:.026,bevelEnabled:true,bevelSegments:3,bevelSize:.009,bevelThickness:.007}),trim,[.145,0,.307],[ -1,1,1]);
+   // Lapel roll and front-edge stitching define the jacket opening.
+   seam([[-.12,.67,.342],[-.09,.46,.344],[-.07,.22,.34],[-.08,-.2,.33]],.007,trim);
+   seam([[.12,.67,.342],[.09,.46,.344],[.07,.22,.34],[.08,-.2,.33]],.007,trim);
+   for(let y of [.45,.22,-.01])add(new THREE.SphereGeometry(.025,16,12),trim,[.14,y,.34]);
   }else{
    for(let y of [.42,.18,-.06])add(new THREE.SphereGeometry(.018,12,10),trim,[.025,y,.33]);
   }
