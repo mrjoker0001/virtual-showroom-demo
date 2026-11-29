@@ -380,6 +380,25 @@ function garmentShape(material,kind=0,withHanger=true){
     new THREE.Vector3(side*.425,.505,.116)
    ]);
    g.add(new THREE.Mesh(new THREE.TubeGeometry(sleeveHead,24,.0028,5,false),new THREE.MeshStandardMaterial({color:0xf0e5d4,roughness:.98,transparent:true,opacity:.3})));
+   // Small tension folds radiate from the underarm, where sleeve fabric meets the side body.
+   const underarmFoldMat=new THREE.MeshStandardMaterial({color:0xeee2d0,roughness:.98,transparent:true,opacity:.2});
+   for(const fold of [
+    [[.285,.405,.104],[.325,.365,.119],[.365,.345,.119]],
+    [[.295,.445,.108],[.34,.415,.126],[.385,.405,.119]],
+    [[.255,.37,.096],[.295,.33,.113],[.33,.315,.113]]
+   ]){
+    const points=fold.map(([x,y,z])=>new THREE.Vector3(side*x,y,z));
+    const curve=new THREE.CatmullRomCurve3(points);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,14,.0035,5,false),underarmFoldMat));
+   }
+   // A narrow inner armhole line completes the seam where the sleeve turns underneath.
+   const innerArmhole=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(side*.245,.49,.085),
+    new THREE.Vector3(side*.29,.445,.096),
+    new THREE.Vector3(side*.335,.405,.101),
+    new THREE.Vector3(side*.365,.375,.098)
+   ]);
+   g.add(new THREE.Mesh(new THREE.TubeGeometry(innerArmhole,18,.0025,5,false),seamMat));
    // Angle the cuff with the sleeve's natural outward fall so it closes the fabric cleanly.
    const sleeveAngle=-side*.31;
    const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.075,.073,.085,24,1,true),cuffMat);
