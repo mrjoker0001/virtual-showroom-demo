@@ -358,18 +358,28 @@ function garmentShape(material,kind=0,withHanger=true){
    sleeveGeo.setAttribute('position',new THREE.Float32BufferAttribute(sleevePositions,3));
    sleeveGeo.setIndex(sleeveIndices);sleeveGeo.computeVertexNormals();
    const sleeve=new THREE.Mesh(sleeveGeo,material);sleeve.castShadow=true;sleeve.receiveShadow=true;sleeve.userData.hangingSleeve=true;sleeve.userData.basePositions=new Float32Array(sleevePositions);sleeve.userData.rings=sleeveRings;sleeve.userData.segments=sleeveSegments;g.add(sleeve);
-   // Rounded shoulder cap overlaps the bodice edge for a continuous tailored silhouette.
-   const shoulderCap=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),material);
-   shoulderCap.position.set(side*.305,.505,.055);
-   shoulderCap.scale.set(.135,.145,.105);g.add(shoulderCap);
-   // Curved sleeve-head seam follows the shoulder instead of a straight graphic line.
-   const sleeveHead=new THREE.CatmullRomCurve3([
-    new THREE.Vector3(side*.205,.59,.104),
-    new THREE.Vector3(side*.285,.625,.137),
-    new THREE.Vector3(side*.37,.575,.137),
-    new THREE.Vector3(side*.445,.47,.112)
+   // Sculpted shoulder cap bridges the bodice and sleeve with a softer tailored slope.
+   const shoulderCap=new THREE.Mesh(new THREE.SphereGeometry(1,28,18),material);
+   shoulderCap.position.set(side*.315,.535,.058);
+   shoulderCap.scale.set(.126,.118,.094);g.add(shoulderCap);
+   // Armhole seam wraps the shoulder joint and disappears naturally beneath the sleeve.
+   const armhole=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(side*.205,.575,.105),
+    new THREE.Vector3(side*.225,.655,.112),
+    new THREE.Vector3(side*.305,.681,.12),
+    new THREE.Vector3(side*.385,.625,.119),
+    new THREE.Vector3(side*.425,.535,.108),
+    new THREE.Vector3(side*.405,.445,.105)
    ]);
-   g.add(new THREE.Mesh(new THREE.TubeGeometry(sleeveHead,18,.005,6,false),seamMat));
+   g.add(new THREE.Mesh(new THREE.TubeGeometry(armhole,28,.0042,6,false),seamMat));
+   // A second, finer stitch line gives the sleeve head a finished couture edge.
+   const sleeveHead=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(side*.225,.568,.111),
+    new THREE.Vector3(side*.29,.625,.139),
+    new THREE.Vector3(side*.365,.59,.137),
+    new THREE.Vector3(side*.425,.505,.116)
+   ]);
+   g.add(new THREE.Mesh(new THREE.TubeGeometry(sleeveHead,24,.0028,5,false),new THREE.MeshStandardMaterial({color:0xf0e5d4,roughness:.98,transparent:true,opacity:.3})));
    // Angle the cuff with the sleeve's natural outward fall so it closes the fabric cleanly.
    const sleeveAngle=-side*.31;
    const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.075,.073,.085,24,1,true),cuffMat);
