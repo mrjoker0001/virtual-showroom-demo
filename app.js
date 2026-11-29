@@ -243,6 +243,25 @@ function garmentShape(material,kind=0,withHanger=true){
   const rearFold=new THREE.Mesh(new THREE.TubeGeometry(rearCurve,20,.0045,5,false),rearFoldMaterial);
   rearFold.castShadow=false;g.add(rearFold);
  }
+ // Back shaping differs by garment: darts for dresses, a shaped yoke and centre vent for tailoring.
+ if(kind===1){
+  for(const side of [-1,1]){
+   backSeam([[side*.19,.34,-.086],[side*.145,.12,-.091],[side*.13,-.12,-.092],[side*.18,-.38,-.087]],.0035);
+   backSeam([[side*.12,.13,-.091],[side*.15,.1,-.092],[side*.18,.13,-.09]],.003);
+  }
+  // A restrained waist seam gives the dress back a fitted bodice-to-skirt transition.
+  backSeam([[-.18,.08,-.091],[-.09,.055,-.094],[0,.05,-.095],[.09,.055,-.094],[.18,.08,-.091]],.004);
+ }else{
+  // Subtle paired back darts taper into the waist instead of running as rigid straight lines.
+  for(const side of [-1,1]){
+   backSeam([[side*.205,.35,-.087],[side*.17,.12,-.093],[side*.145,-.12,-.094],[side*.19,-.34,-.089]],.0036);
+  }
+  if(kind===0||kind===2){
+   // Tailored centre-back vent: two short edges leave the lower hem free to move.
+   backSeam([[-.012,-.43,-.09],[-.014,-.56,-.091],[-.022,-.665,-.086]],.0038);
+   backSeam([[.012,-.43,-.09],[.014,-.56,-.091],[.022,-.665,-.086]],.0038);
+  }
+ }
  // Tailored details: folded collar, front placket, fine buttons and stitched seams.
  const detailMat=mat(0xe6d7bd,.7),buttonMat=mat(0xd5c4a2,.32,.25);
  // Each garment gets its own neckline construction instead of one generic collar.
