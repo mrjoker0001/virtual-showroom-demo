@@ -845,7 +845,9 @@ function animate(){
       const k=(row*(cols+1)+col)*3,u=col/cols,edge=Math.sin(u*Math.PI);
       const flutter=Math.sin(t*1.65+g.userData.swayOffset+u*3.4+v*2.1)*.006*weight*edge;
       const billow=Math.sin(t*.92+g.userData.swayOffset+u*2.2)*.004*weight*edge;
-      p.setXYZ(k/3,base[k]+(u-.5)*flutter,base[k+1],base[k+2]+flutter+billow);
+      const hemT=THREE.MathUtils.clamp((v-.68)/.32,0,1),hemWeight=hemT*hemT*(3-2*hemT);
+      const hemWave=Math.sin(t*1.12+g.userData.swayOffset+u*2.5-v*1.8)*.007*hemWeight*edge;
+      p.setXYZ(k/3,base[k]+(u-.5)*flutter,base[k+1]+hemWave,base[k+2]+flutter+billow+hemWave*.18);
      }
     }
     p.needsUpdate=true;if(refreshNormals)o.geometry.computeVertexNormals();
@@ -856,7 +858,9 @@ function animate(){
      for(let col=0;col<=cols;col++){
       const k=(row*(cols+1)+col)*3,u=col/cols,edge=Math.sin(u*Math.PI);
       const ripple=Math.sin(t*1.22+g.userData.swayOffset+u*4+v*2)*.004*weight*edge;
-      p.setXYZ(k/3,base[k]+ripple*.35,base[k+1],base[k+2]-ripple);
+      const hemT=THREE.MathUtils.clamp((v-.7)/.3,0,1),hemWeight=hemT*hemT*(3-2*hemT);
+      const rearHemWave=Math.sin(t*1.02+g.userData.swayOffset+.55+u*2.25-v*1.5)*.0055*hemWeight*edge;
+      p.setXYZ(k/3,base[k]+ripple*.35,base[k+1]+rearHemWave*.5,base[k+2]-ripple+rearHemWave);
      }
     }
     p.needsUpdate=true;if(refreshNormals)o.geometry.computeVertexNormals();
